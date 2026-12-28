@@ -1,7 +1,7 @@
 // Finds the sounds in a recording, on this device. Model: HuBERT phoneme model by Peacockery, exported by ron-jo (Apache 2.0).
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs';
 import { phonemize } from 'https://cdn.jsdelivr.net/npm/phonemizer@1.2.1/dist/phonemizer.js';
-import { target, score } from './assess.js?v=2';
+import { target, score } from './assess.js?v=3';
 ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 ort.env.wasm.numThreads = 1;
 const URL_ = 'https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx/resolve/main/hubert_phoneme_int8.onnx', SIZE = 121921968;

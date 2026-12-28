@@ -13,13 +13,15 @@ export const parse = ipa => { const out = []; let st = 0; let s = ipa.normalize(
   while (s) { if (s[0] === 'ˈ' || s[0] === 'ˌ') { st = s[0] === 'ˈ' ? 2 : 1; s = s.slice(1); continue; }
     const k = SYM.find(x => s.startsWith(x)); if (k) { out.push({ p: k, st: VOWEL.test(k) ? st : 0 }); if (VOWEL.test(k)) st = 0; s = s.slice(k.length); } else s = s.slice(1); } return out; };
 const WEAK = new Set('a an the and but or of to for from at as than that them us was were is are am be been do does can could would should will shall has have had he her him his she we you your i me my in on it its there their they some not so by with into this'.split(' '));
-export const target = words => words.flatMap(({ word, ipa }, w) => parse(ipa).map(({ p, st }, k, all) => { const ids = MAP[p].split(' ').map(x => ID[x]); const weak = WEAK.has(word.toLowerCase().replace(/[^a-z]/g, ''));
+// Words that eSpeak gives in their emphatic form when they stand alone.
+const WEAKFORM = { a: 'ə', an: 'ən', the: 'ðə' };
+export const target = words => words.map(q => ({ ...q, ipa: WEAKFORM[q.word.toLowerCase()] || q.ipa })).flatMap(({ word, ipa }, w, words) => parse(ipa).map(({ p, st }, k, all) => { const ids = MAP[p].split(' ').map(x => ID[x]); const weak = WEAK.has(word.toLowerCase().replace(/[^a-z]/g, ''));
   if (weak && VOWEL.test(p)) for (const x of ['AH', 'IH', 'UH', 'ER', 'EH']) if (!ids.includes(ID[x])) ids.push(ID[x]);
   if (!st && /^(ɪ|i|ə|ɐ|ʊ|ɛ)$/.test(p)) for (const x of ['AH', 'IH', ...(p === 'ɪ' && all.length - k < 3 ? ['IY'] : []), ...(p === 'ə' ? ['EH', 'UH', 'AO', 'AA'] : [])]) if (!ids.includes(ID[x])) ids.push(ID[x]);
   if (p === 'ɪ' && !st && k < 2 && /^(re|de|be|e|pre)/i.test(word)) ids.push(ID.IY);
   const next = words[w + 1], join = k === all.length - 1 && /^[td]$/.test(p) && next && !VOWEL.test((parse(next.ipa)[0] || { p: 'a' }).p[0]);
-  // Vowels that British speakers often drop: 'natural', 'family', 'different', 'higher'.
-  const soft = p === 'ə' && k && (/^(aɪ|aʊ|eɪ|ɔɪ|ɪə)$/.test(all[k - 1].p) || (!VOWEL.test(all[k - 1].p) && all[k + 1] && /^[ɹln]$/.test(all[k + 1].p)));
+  // Sounds that native speakers often drop or merge: the weak vowel in 'natural', 'computer', 'higher', and 'r' after a weak vowel, which the model hears as one sound.
+  const soft = (p === 'ə' && !st && (all.length > 2 || word.toLowerCase() === 'a')) || (p === 'ɹ' && k > 0 && /^(ə|ɜː|ɐ)$/.test(all[k - 1].p));
   return { p, st, soft: soft || join, ids, w, k, last: k === all.length - 1, weak }; }));
 const NEG = -1e9;
 // lp: Float32Array of log probabilities, T frames by D symbols.
