@@ -104,7 +104,9 @@ const align=(A,B)=>{const a=A.map(norm),b=B.map(norm),n=a.length,m=b.length,D=Ar
     else if(i&&Math.abs(D[i][j]-D[i-1][j]-1)<1e-6)i--;else{extra.push(B[j-1]);j--}}
   return {R,extra:extra.reverse()}};
 const TIPS=[[/th/i,'"th": tongue tip lightly between the teeth, air flowing without a stop'],[/ee|ea|ie/i,'long "ee": spread the lips and hold the vowel'],[/^wh?/i,'"w": round the lips, teeth not touching the lip'],[/^h/i,'"h": start with a breath of air'],[/ed$/i,'"-ed" ending: say it, but keep it short'],[/ng$/i,'"-ng": finish in the back of the mouth, with no hard g'],[/^[^aeiou]*i[^aeiou]+$/i,'short "i": keep it relaxed and brief']];
-const tipFor=(w,h)=>TIPS.find(t=>t[0].test(w)&&!t[0].test(h))?.[1];
+const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
+const near=(w,h)=>{const a=w.toLowerCase(),b=h.toLowerCase();return !!h&&lev(a,b)<=Math.max(1,Math.floor(Math.max(a.length,b.length)/2))};
+const tipFor=(w,h)=>near(w,h)&&TIPS.find(t=>t[0].test(w)&&!t[0].test(h))?.[1];
 const audioOf=async blob=>{const c=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});try{const b=await c.decodeAudioData(await blob.arrayBuffer()),x=new Float32Array(b.length);
   for(let k=0;k<b.numberOfChannels;k++){const y=b.getChannelData(k);for(let i=0;i<x.length;i++)x[i]+=y[i]/b.numberOfChannels}return x}finally{c.close()}};
 const timing=x=>{const f=800,e=[];for(let i=0;i+f<=x.length;i+=f){let s=0;for(let k=0;k<f;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/f))}
@@ -119,10 +121,10 @@ const check=async o=>{const blob=o.blob;o.chk.disabled=true;o.rep.hidden=false;c
     groups.forEach((g,i)=>{if(!g.length)return;const part=R.slice(k,k+=g.length),ok=part.every(v=>v===null);all++;if(ok)good++;else bad.push([o.p.split(/\s+/)[i].replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,''),part.filter(v=>v).join(' ').replace(/[^\p{L}\d' ]/gu,'')]);if(bs[i])bs[i].className=ok?'ok':'no'});
     o.rep.textContent='';o.rep.append(el('b','',good+' of '+all+' words understood'));
     if(good<all*.4)o.rep.append(el('p','','Much of this differed from the text. Read the sentence exactly as shown, close to the phone.'));
-    else if(bad.length){const u=el('ul');bad.slice(0,8).forEach(([w,h])=>{const t=tipFor(w,h);u.append(el('li','',w+': '+(h?'heard as "'+h+'"':'not heard')+(t?'. Try '+t+'.':'')))});o.rep.append(u)}
+    else if(bad.length){const u=el('ul');bad.slice(0,8).forEach(([w,h])=>{const t=tipFor(w,h);u.append(el('li','',w+': '+(!h?'not heard':near(w,h)?'heard as "'+h+'"'+(t?'. Try '+t+'.':'.'):'heard "'+h+'", a different word.')))});o.rep.append(u)}
     else o.rep.append(el('p','','Every word was understood.'));
     const wpm=Math.round(A.length/tm.secs*60);
-    if(A.length>=5&&good>=all*.4)o.rep.append(el('p','s','Pace: '+wpm+' words a minute'+(wpm>185?', which is fast. Slow down a little.':wpm<100?', which is slow.':', a comfortable speed.')+(tm.pause>.8?' Longest pause: '+tm.pause.toFixed(1)+' seconds.':'')));
+    if(A.length>=5&&good>=all*.4)o.rep.append(el('p','s','Pace: '+wpm+' words a minute'+(wpm>215?', which is fast. Slow down a little.':wpm<100?', which is slow.':', a comfortable speed.')+(tm.pause>.8?' Longest pause: '+tm.pause.toFixed(1)+' seconds.':'')));
     o.rep.append(el('p','s','Heard: '+text.trim()))}
   catch(e){tell(/decode/i.test(e?.name+e?.message)?'This recording could not be read for checking.':'The speech checker could not run. Check your connection and try again.');console.error(e)}
   finally{o.chk.disabled=!o.blob}};
