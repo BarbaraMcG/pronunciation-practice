@@ -15,7 +15,10 @@ const model = async () => {
   return buf.buffer; };
 let ses; const load = () => ses ??= model().then(b => ort.InferenceSession.create(b, { executionProviders: ['wasm'] })).catch(e => { ses = null; throw e; });
 const strip = w => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
-onmessage = async ({ data }) => {
+// One check at a time: overlapping runs can stall the model.
+let queue = Promise.resolve();
+onmessage = ({ data }) => { queue = queue.then(() => check(data)); };
+const check = async data => {
   try {
     const s = await load(); postMessage({ type: 'ready' });
     const x = data.audio; let m = 0, v = 0; for (const q of x) m += q; m /= x.length; for (const q of x) v += (q - m) ** 2; v = Math.sqrt(v / x.length + 1e-7);

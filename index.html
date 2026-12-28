@@ -87,7 +87,7 @@ const progress=()=>{const n=items.filter(o=>o.url).length,k=items.length;$('prog
   if(n===k&&k&&!cheer){cheer=true;confetti()}};
 const setRec=(o,blob)=>{o.blob=blob;o.chk.disabled=false;o.rep.hidden=true;o.t.querySelectorAll('button').forEach(b=>b.className='');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.v.hidden=false;o.both.disabled=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded)check(o)};
 let wk=null,loaded=false,job=0;const jobs=new Map();
-const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=5',{type:'module'});
+const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=6',{type:'module'});
   const fail=m=>{jobs.forEach(j=>j.no(Error(m)));jobs.clear()};
   wk.onerror=()=>{fail('worker');wk=null};
   wk.onmessage=({data:d})=>{if(d.type==='progress')jobs.forEach(j=>j.tell('Downloading the pronunciation checker: '+Math.round(d.part*100)+'% of 122 MB. This happens once.'))
