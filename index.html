@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Pronunciation practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#8fdce6">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#14202a);--card:light-dark(#fff,#1e2e3a);--ink:light-dark(#17303f,#eef6f7);--soft:light-dark(#4d6573,#a9c0ca);--me:light-dark(#c4301c,#ff9c8a);--uk:light-dark(#0b6470,#7fd8e0);--line:light-dark(#ecdcc0,#33485a);--sky:light-dark(#8fdcE6,#12505c);--hill:light-dark(#fff8ec,#14202a);--gold:#ffc52e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,.t,#ptxt{font-family:'Baloo 2','Noto Sans',system-ui,sans-serif}
+header{background:var(--sky);position:relative}
+#art{display:block;width:100%;height:190px}
+h1{margin:0;padding:22px max(16px,5vw) 0;font-size:34px;line-height:1.05;font-weight:800;text-align:center}
+main{padding:0 max(16px,5vw) 60px;max-width:900px;margin:auto}
+h2{font-size:24px;margin:28px 0 6px;line-height:1.2}p{margin:6px 0}
+.box,article{background:var(--card);border-radius:20px;padding:18px;border:2px solid var(--line)}
+article{margin-top:14px;position:relative}
+article:nth-child(3n+1){border-color:#f59a8c}article:nth-child(3n+2){border-color:#4fbcc7}article:nth-child(3n){border-color:var(--gold)}
+label{display:block;font-weight:600;margin:12px 0 4px}label:first-child{margin-top:0}
+textarea,#top{display:block;width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+.r{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button,.f{font:600 16px 'Noto Sans',system-ui,sans-serif;min-height:48px;border-radius:24px;border:2px solid;background:var(--card);color:var(--ink);cursor:pointer;padding:8px 18px;display:inline-flex;align-items:center;margin:0}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-visible,#top:focus-visible,.f:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.big{background:var(--ink);color:var(--bg);border-color:var(--ink)}#slow[aria-pressed=true]{background:var(--gold);color:#17303f;border-color:var(--gold)}
+.uk{color:var(--uk)}.me,.f{color:var(--me)}.f input{position:absolute;opacity:0;width:1px;height:1px}
+.t{font-size:22px;font-weight:600;line-height:1.5;padding-right:44px}.t button{all:unset;cursor:pointer;border-bottom:3px dotted var(--line);margin-right:.3em;line-height:1.25}.t button:focus-visible{outline:3px solid var(--gold)}
+.star{position:absolute;right:14px;top:14px;width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:2}
+.done .star{fill:var(--gold);stroke:#e09a00;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3) rotate(-70deg)}70%{transform:scale(1.3)}100%{transform:none}}
+article video{display:block;width:100%;max-width:260px;border-radius:14px;margin-top:12px;background:#000}
+.s{font-size:15px;color:var(--soft)}#src a{color:inherit;margin-right:12px;overflow-wrap:anywhere}
+#bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0604d,var(--gold));border-radius:8px;transition:width .5s}
+#rec{position:fixed;inset:0;z-index:9;background:#0c161c;color:#fff;display:flex;flex-direction:column}
+#rec video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#ptxt{position:relative;z-index:1;margin:0;padding:18px 20px 22px;background:rgba(12,22,28,.82);font-size:28px;line-height:1.3;font-weight:600;max-height:56%;overflow:auto;text-align:center}
+#pbar{position:relative;z-index:1;margin-top:auto;padding:14px 16px 26px;background:rgba(12,22,28,.7);display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#pbar button{background:#fff;color:#17303f;border-color:#fff}#pgo.on{background:#e0412d!important;color:#fff!important;border-color:#fff!important}
+#live{width:100%;text-align:center;font-weight:600;margin:0}
+.bit{position:fixed;top:-20px;width:12px;height:16px;z-index:8;border-radius:3px;animation:fall 2.6s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bit{display:none}}
+</style></head><body>
+<header><h1>Pronunciation practice</h1>
+<svg id="art" viewBox="0 0 800 210" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<circle cx="500" cy="62" r="34" fill="#ffc52e"/><g fill="#fff" opacity=".75"><path d="M395 128h86a17 17 0 0 0-6-33 27 27 0 0 0-50-5 20 20 0 0 0-30 38z"/></g>
+<path d="M0 190Q200 130 420 176T800 150V210H0z" fill="#2f9e86"/><path d="M0 206Q260 160 520 196T800 184V210H0z" fill="var(--hill)"/>
+<path d="M560 168Q680 150 800 164" stroke="#8a5a34" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M745 160q14-30 40-30-6 30-40 30zM590 168q-14 26-38 24 6-26 38-24z" fill="#1f7f6a"/>
+<path d="M664 150l-14 56 16-6 10 8 14-56z" fill="#0b6f7c"/><path d="M640 80c0-40 74-44 78 8 3 40-16 72-40 72-28 0-38-40-38-80z" fill="#f0604d"/><path d="M700 86c22 14 18 58-12 72-14-22-10-56 12-72z" fill="#ffc52e"/><path d="M706 104c14 14 8 44-14 54-8-18-4-40 14-54z" fill="#0b8a98"/>
+<ellipse cx="660" cy="82" rx="17" ry="19" fill="#fff"/><circle cx="657" cy="80" r="6" fill="#17303f"/><circle cx="655" cy="78" r="2" fill="#fff"/><path d="M646 84c-22-4-30 14-20 30 4-10 12-12 22-14z" fill="#17303f"/><path d="M644 104c-10 0-14 6-12 14 8-2 14-6 14-12z" fill="#33505f"/>
+<path transform="translate(2 12)" d="M676 40c-4-18 8-26 20-24-4 6-2 8 6 8-6 6-6 10-2 16z" fill="#ffc52e"/>
+<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M606 96q-10 14 0 30"/><path d="M588 86q-17 24 0 50"/><path d="M570 76q-24 34 0 70"/></g></svg></header>
+<main><h2>Choose a text</h2><div class="box">
+<label for="top">Topics, separated by commas</label><input id="top" type="text">
+<div class="r"><button id="mk">From my topics</button><button id="nw">Today's news</button></div><p class="s" id="src"></p>
+<label for="txt">Or paste your own</label><textarea id="txt"></textarea>
+<div class="r"><button id="go" class="big">Split into sentences</button></div><p id="msg" role="status"></p></div>
+<h2>Listen, record, compare</h2><p id="prog"></p><div id="bar"><i></i></div>
+<div class="r"><button id="all" class="me">Record the whole text</button><button id="slow" aria-pressed="false">Slow model: off</button></div>
+<div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes.</p><div id="list"></div></main>
+<div id="rec" role="dialog" aria-modal="true" aria-label="Camera recorder" hidden><p id="ptxt"></p><video id="cam" autoplay playsinline muted></video>
+<div id="pbar"><p id="live" role="status"></p><button id="pgo">Start recording</button><button id="pnext">Next sentence</button><button id="px">Close</button></div></div>
+<script>{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let slow=false,items=[],whole=null,noCam=!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder,st=null,mr=null,cur=null,opening=0,cheer=false;
+const say=m=>$('msg').textContent=m;
+$('txt').value=get('pp-text','This Thursday, three researchers will share their work on word meaning. They thought the ship would leave at six, but the sheep were still asleep.');
+$('top').value=get('pp-topics','semantic change, Latin language, digital humanities, corpus linguistics, history of artificial intelligence, open data');
+$('txt').oninput=()=>put('pp-text',$('txt').value);$('top').oninput=()=>put('pp-topics',$('top').value);
+const ABB=/(?:^|[\s(])(?:Dr|Mr|Mrs|Ms|Prof|St|Sr|Jr|vs|etc|e\.g|i\.e|cf|c|ca|No|Fig|approx|[A-Z])\.\s*$/;
+const halve=x=>{const w=x.split(/\s+/);if(w.length<=30)return [x];
+  const cuts=w.map((y,i)=>[i+1,y]).filter(([i,y])=>/[,;:\u2013\u2014]$/.test(y)&&i>=7&&w.length-i>=7);if(!cuts.length)return [x];
+  const c=cuts.sort((p,q)=>Math.abs(p[0]-w.length/2)-Math.abs(q[0]-w.length/2))[0][0];return [...halve(w.slice(0,c).join(' ')),...halve(w.slice(c).join(' '))]};
+const split=s=>s.split(/\n+/).flatMap(line=>{const raw=window.Intl?.Segmenter?[...new Intl.Segmenter('en',{granularity:'sentence'}).segment(line)].map(x=>x.segment):line.match(/[^.!?]+(?:[.!?]+["'\u2019\u201d)]*\s*|$)/g)||[],out=[];
+  raw.forEach(x=>{if(out.length&&ABB.test(out[out.length-1]))out[out.length-1]+=x;else out.push(x)});return out}).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>/[\p{L}\d]/u.test(x)).flatMap(halve);
+const synth=window.speechSynthesis,brit=()=>{try{return synth?.getVoices().find(v=>/^en[-_]GB/i.test(v.lang))}catch{return null}};
+const label=()=>$('voice').textContent=brit()?'Model voice: British English, from this device.':'No British voice was found on this device.';
+const hush=()=>{document.querySelectorAll('main video').forEach(v=>v.pause());try{synth?.cancel()}catch{}};
+const speak=t=>{hush();const b=brit();if(!b)return say("No British voice was found. Install English (UK) in your phone's text-to-speech settings.");
+  const u=new SpeechSynthesisUtterance(t);u.voice=b;u.lang=b.lang;u.rate=slow?.6:.95;synth.speak(u)};
+const confetti=()=>{for(let i=0;i<40;i++){const b=el('i','bit');b.style.cssText=`left:${Math.random()*98}%;background:${['#f0604d','#ffc52e','#0b8a98','#2f9e86'][i%4]};animation-delay:${Math.random()*.7}s`;document.body.append(b);setTimeout(()=>b.remove(),3600)}};
+const progress=()=>{const n=items.filter(o=>o.url).length,k=items.length;$('prog').textContent=n===k&&k?'All '+k+' sentences recorded. Well done!':n+' of '+k+' sentences recorded';$('bar').firstElementChild.style.width=(k?n/k*100:0)+'%';
+  if(n===k&&k&&!cheer){cheer=true;confetti()}};
+const setRec=(o,blob)=>{if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.v.hidden=false;o.both.disabled=false;o.a.classList.add('done');o.rb.textContent='Record again';progress()};
+const card=(p,words)=>{const o={p},a=o.a=el('article'),t=el('div','t');
+  if(words)p.split(/\s+/).forEach(w=>{const b=el('button','',w);b.onclick=()=>speak(w.replace(/[^\p{L}\p{N}'’-]/gu,''));t.append(b,' ')});else t.textContent='Whole text';
+  a.insertAdjacentHTML('beforeend','<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>');
+  const r=el('div','r'),m=el('button','uk','Model');m.onclick=()=>speak(p);
+  o.rb=el('button','me','Record');o.rb.onclick=()=>open(o);o.rb.hidden=noCam;
+  o.file=el('label','f','Open camera');const i=el('input');i.type='file';i.accept='video/*';i.setAttribute('capture','user');i.onchange=()=>i.files[0]&&setRec(o,i.files[0]);o.file.append(i);o.file.hidden=!noCam;
+  o.both=el('button','','Yours, then model');o.both.disabled=true;
+  o.v=el('video');o.v.controls=true;o.v.playsInline=true;o.v.hidden=true;
+  o.both.onclick=()=>{hush();o.v.currentTime=0;o.v.onended=()=>{o.v.onended=null;speak(p)};o.v.play().catch(()=>say('That recording could not be played.'))};
+  r.append(m,o.rb,o.file,o.both);a.append(t,r,o.v);return o};
+const show=o=>{cur=o;$('ptxt').textContent=o.p;$('ptxt').style.fontSize=o===whole?'23px':'';$('ptxt').scrollTop=0;$('pnext').hidden=o===whole||items.indexOf(o)===items.length-1;$('live').textContent='Read the text aloud when you are ready.'};
+const off=()=>{st?.getTracks().forEach(t=>t.stop());st=null;$('cam').srcObject=null};
+const close=()=>{opening++;if(mr)mr.stop();off();$('rec').hidden=true;document.body.style.overflow=''};
+const open=async o=>{hush();say('');show(o);$('rec').hidden=false;document.body.style.overflow='hidden';$('pgo').disabled=true;$('live').textContent='Opening the camera...';const me=++opening;
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});if(me!==opening)return s.getTracks().forEach(t=>t.stop());
+    st=s;$('cam').srcObject=s;$('pgo').disabled=false;$('pgo').focus();show(cur)}
+  catch(e){if(me!==opening)return;close();noCam=true;[...items,whole].forEach(x=>{if(x){x.rb.hidden=true;x.file.hidden=false}});if(whole)$('all').hidden=true,$('whole').hidden=false;
+    say('');$('prog').textContent='The camera with text is blocked here ('+(e?.name||'unknown')+'). Use "Open camera" on a sentence instead.'}};
+const stop=()=>{if(mr)mr.stop()};
+$('pgo').onclick=()=>{if(mr)return stop();const o=cur,c=[],m=mr=new MediaRecorder(st);m.ondataavailable=e=>e.data.size&&c.push(e.data);
+  m.onstop=()=>{mr=null;$('pgo').classList.remove('on');$('pgo').textContent='Record again';$('live').textContent='Saved. Close to compare, or go to the next sentence.';if(o===whole)$('whole').hidden=false;setRec(o,new Blob(c,{type:m.mimeType}))};
+  m.start();$('pgo').classList.add('on');$('pgo').textContent='Stop';$('live').textContent='Recording'};
+$('pnext').onclick=()=>{const n=items[items.indexOf(cur)+1];stop();if(n)setTimeout(()=>{show(n);$('pgo').textContent='Start recording'},250)};
+$('px').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rec').hidden)close()});
+$('all').onclick=()=>open(whole);
+const draw=()=>{hush();[...items,whole].forEach(o=>o?.url&&URL.revokeObjectURL(o.url));cheer=false;$('list').textContent=$('whole').textContent='';
+  items=split($('txt').value).map(p=>{const o=card(p,true);$('list').append(o.a);return o});
+  whole=card($('txt').value.trim(),false);$('whole').append(whole.a);$('whole').hidden=!noCam;$('all').hidden=noCam;
+  if(!items.length)say('Paste some text first.');progress()};
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const json=async u=>{const q=await fetch(u);if(!q.ok)throw Error(q.status);return q.json()};
+const plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\([^()]*pictured[^()]*\)/gi,'').replace(/\s+([,.;:])/g,'$1').replace(/\s+/g,' ').trim();
+const shorten=(t,max)=>{let out='',n=0;for(const x of split(t)){const w=x.split(' ').length;if(n&&n+w>max)break;out+=(n?' ':'')+x;n+=w}return out};
+const WIKI=' (Wikipedia, CC BY-SA)';
+const getNews=async()=>{let items=[];
+  for(let d=0;d<3&&!items.length;d++){const t=new Date(Date.now()-d*864e5),p=[t.getUTCFullYear(),String(t.getUTCMonth()+1).padStart(2,'0'),String(t.getUTCDate()).padStart(2,'0')].join('/');
+    try{items=(await json('https://en.wikipedia.org/api/rest_v1/feed/featured/'+p)).news||[]}catch{}}
+  if(!items.length)throw Error('none');
+  const pick=shuffle(items).slice(0,4).map(n=>({t:plain(n.story),l:(n.links||[])[0]}));
+  return {text:pick.map(n=>/[.!?]$/.test(n.t)?n.t:n.t+'.').join('\n'),sources:pick.filter(n=>n.l?.content_urls).map(n=>({title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page}))}};
+const getTopic=async q=>{const d=await json('https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)+'&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=max');
+  const c=Object.values(d.query?.pages||{}).filter(p=>(p.extract||'').length>200).sort((a,b)=>a.index-b.index).slice(0,3);if(!c.length)throw Error('none');
+  const p=shuffle(c)[0];return {text:shorten(p.extract,90),sources:[{title:p.title+WIKI,url:p.fullurl}]}};
+const fetchText=news=>{const bs=[$('mk'),$('nw')],done=()=>bs.forEach(b=>b.disabled=false),ts=$('top').value.split(',').map(x=>x.trim()).filter(Boolean);
+  if(!news&&!ts.length)return say('Add a topic first.');
+  bs.forEach(b=>b.disabled=true);$('src').textContent='';say('Fetching a text...');
+  const job=news?getNews():getTopic(ts[Math.floor(Math.random()*ts.length)]);
+  job.then(a=>{$('txt').value=a.text;$('txt').oninput();draw();say('Your new text is ready below.');
+    a.sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const k=el('a','',u.title);k.href=u.url;k.target='_blank';k.rel='noopener';$('src').append(k)})})
+    .catch(()=>say('No text could be fetched. Try again, or paste one.')).finally(done)};
+$('mk').onclick=()=>fetchText(false);$('nw').onclick=()=>fetchText(true);
+$('go').onclick=()=>{say('');$('src').textContent='';draw()};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').textContent='Slow model: '+(slow?'on':'off')};
+draw();label();try{synth?.addEventListener?.('voiceschanged',label)}catch{}
+}</script></body></html>
