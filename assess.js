@@ -17,7 +17,7 @@ const WEAK = new Set('a an the and but or of to for from at as than that them us
 const WEAKFORM = { a: 'ə', an: 'ən', the: 'ðə' };
 export const target = words => words.map(q => ({ ...q, ipa: WEAKFORM[q.word.toLowerCase()] || q.ipa })).flatMap(({ word, ipa }, w, words) => parse(ipa).map(({ p, st }, k, all) => { const ids = MAP[p].split(' ').map(x => ID[x]); const weak = WEAK.has(word.toLowerCase().replace(/[^a-z]/g, ''));
   if (weak && VOWEL.test(p)) for (const x of ['AH', 'IH', 'UH', 'ER', 'EH']) if (!ids.includes(ID[x])) ids.push(ID[x]);
-  if (!st && /^(ɪ|i|ə|ɐ|ʊ|ɛ)$/.test(p)) for (const x of ['AH', 'IH', ...(p === 'ɪ' && all.length - k < 3 ? ['IY'] : []), ...(p === 'ə' ? ['EH', 'UH', 'AO', 'AA'] : [])]) if (!ids.includes(ID[x])) ids.push(ID[x]);
+  if (!st && /^(ɪ|i|ə|ɐ|ʊ|ɛ)$/.test(p)) for (const x of ['AH', 'IH', ...(p === 'ɪ' && all.length - k < 3 ? ['IY'] : []), ...(p === 'ə' ? ['UH'] : [])]) if (!ids.includes(ID[x])) ids.push(ID[x]);
   if (p === 'ɪ' && !st && k < 2 && /^(re|de|be|e|pre)/i.test(word)) ids.push(ID.IY);
   const next = words[w + 1], join = k === all.length - 1 && /^[td]$/.test(p) && next && !VOWEL.test((parse(next.ipa)[0] || { p: 'a' }).p[0]);
   // Sounds that native speakers often drop or merge: the weak vowel in 'natural', 'computer', 'higher', and 'r' after a weak vowel, which the model hears as one sound.

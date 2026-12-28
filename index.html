@@ -27,6 +27,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t button.w.ok{border-bottom:3px solid #2f9e86}.t button.w.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.w.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
 #hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+#news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}
 .note{display:block;margin:8px 0 14px;padding:12px 14px;border-radius:14px;border-left:0;background:light-dark(#ffe9e4,#43241f);font:16px/1.45 'Noto Sans',system-ui,sans-serif;color:var(--ink)}.note.soft{background:light-dark(#fff4d3,#40361a)}.note p{margin:2px 0}.note .r{margin-top:8px}.note mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.note.soft mark{background:#ffc52e;color:#17303f}.t{padding-right:0!important}.star{z-index:1}article{padding-top:52px}article .star{top:10px}
 .key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
@@ -57,7 +58,7 @@ article video{display:block;width:100%;max-width:260px;border-radius:14px;margin
 <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M606 96q-10 14 0 30"/><path d="M588 86q-17 24 0 50"/><path d="M570 76q-24 34 0 70"/></g></svg></header>
 <main><h2>Choose a text</h2><div class="box">
 <label for="top">Topics, separated by commas</label><input id="top" type="text">
-<div class="r"><button id="mk">From my topics</button><button id="nw">Today's news</button></div><p class="s" id="src"></p>
+<div class="r"><button id="mk">From my topics</button><button id="nw">Today's news</button></div><div id="news" hidden></div><p class="s" id="src"></p>
 <label for="txt">Or paste your own</label><textarea id="txt"></textarea>
 <div class="r"><button id="go" class="big">Split into sentences</button></div><p id="msg" role="status"></p></div>
 <h2>Listen, record, compare</h2><p id="prog"></p><div id="bar"><i></i></div>
@@ -89,7 +90,7 @@ const progress=()=>{const n=items.filter(o=>o.url).length,k=items.length;$('prog
   if(n===k&&k&&!cheer){cheer=true;confetti()}};
 const setRec=(o,blob)=>{o.blob=blob;o.chk.disabled=false;o.rep.hidden=true;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.v.hidden=false;o.both.disabled=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded)check(o)};
 let wk=null,loaded=false,job=0;const jobs=new Map();
-const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=7',{type:'module'});
+const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=8',{type:'module'});
   const fail=m=>{jobs.forEach(j=>j.no(Error(m)));jobs.clear()};
   wk.onerror=()=>{fail('worker');wk=null};
   wk.onmessage=({data:d})=>{if(d.type==='progress')jobs.forEach(j=>j.tell('Downloading the pronunciation checker: '+Math.round(d.part*100)+'% of 122 MB. This happens once.'))
@@ -97,8 +98,8 @@ const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=7',{type:'module'})
     else{const j=jobs.get(d.id);jobs.delete(d.id);d.type==='result'?j?.ok(d):j?.no(Error(d.message))}};return wk};
 const NAME={TH:'"th" in "think"',DH:'"th" in "this"',T:'"t"',D:'"d"',S:'"s"',Z:'"z"',F:'"f"',V:'"v"',W:'"w"',B:'"b"',P:'"p"',K:'"k"',G:'"g"',HH:'"h"',M:'"m"',N:'"n"',NG:'"ng" in "sing"',L:'"l"',R:'"r"',Y:'"y" in "yes"',CH:'"ch"',JH:'"j"',SH:'"sh"',ZH:'"s" in "measure"',IY:'long "ee" in "sheep"',IH:'short "i" in "ship"',EH:'"e" in "bed"',AE:'"a" in "cat"',AA:'"a" in "father"',AO:'"aw" in "thought"',UH:'"u" in "put"',UW:'"oo" in "food"',AH:'"u" in "cup"',ER:'"ir" in "bird"',EY:'"ay" in "day"',AY:'"i" in "time"',OY:'"oy" in "boy"',AW:'"ow" in "now"',OW:'"o" in "go"'};
 // Confusions that never occurred in 48 correct British test readings: any evidence for them counts as an error.
-const STRICT={'θ':['T','S'],'ð':['D','Z','T'],'iː':['IH'],'w':['V'],'v':['W','B']};
-const TIP={'θ':'Put the tongue tip lightly between the teeth and let the air flow without stopping.','ð':'Put the tongue tip lightly between the teeth and use the voice.','iː':'Spread the lips and hold the vowel longer.','ɪ':'Relax the mouth and keep the vowel short.','h':'Start with a breath of air.','w':'Round the lips. The teeth do not touch the lip.','v':'Touch the lower lip with the upper teeth and use the voice.','ɜː':'Hold one steady vowel, with no "r" after it.','ŋ':'Finish at the back of the mouth, with no hard "g".','z':'Use the voice: the throat should buzz.','ɹ':'Curl the tongue without touching the roof of the mouth.','æ':'Open the mouth wide.','a':'Open the mouth wide.','ʌ':'Keep it short, with the mouth half open.','ə':'Make it very short and weak.','ɒ':'Round the lips slightly and keep it short.','ɔː':'Round the lips and hold the vowel.','uː':'Round the lips tightly and hold the vowel.','ʊ':'Keep it short, with loosely rounded lips.','əʊ':'Glide from a neutral vowel to rounded lips.','dʒ':'Start with a "d" and use the voice.','tʃ':'Start with a "t".','p':'Release it with a puff of air.','t':'Release it clearly.','k':'Release it with a puff of air.','d':'Use the voice and release it.','l':'Keep the tongue tip behind the upper teeth.'};
+const STRICT={'θ':['T','S'],'ð':['D','Z','T'],'iː':['IH'],'w':['V'],'v':['W','B'],'ə':['AO','AA','OW','AE','AW']};
+const TIP={'θ':'Put the tongue tip lightly between the teeth and let the air flow without stopping.','ð':'Put the tongue tip lightly between the teeth and use the voice.','iː':'Spread the lips and hold the vowel longer.','ɪ':'Relax the mouth and keep the vowel short.','h':'Start with a breath of air.','w':'Round the lips. The teeth do not touch the lip.','v':'Touch the lower lip with the upper teeth and use the voice.','ɜː':'Hold one steady vowel, with no "r" after it.','ŋ':'Finish at the back of the mouth, with no hard "g".','z':'Use the voice: the throat should buzz.','ɹ':'Curl the tongue without touching the roof of the mouth.','æ':'Open the mouth wide.','a':'Open the mouth wide.','ʌ':'Keep it short, with the mouth half open.','ə':'This syllable is weak: say a quick, neutral "uh", not a full vowel.','ɒ':'Round the lips slightly and keep it short.','ɔː':'Round the lips and hold the vowel.','uː':'Round the lips tightly and hold the vowel.','ʊ':'Keep it short, with loosely rounded lips.','əʊ':'Glide from a neutral vowel to rounded lips.','dʒ':'Start with a "d" and use the voice.','tʃ':'Start with a "t".','p':'Release it with a puff of air.','t':'Release it clearly.','k':'Release it with a puff of air.','d':'Use the voice and release it.','l':'Keep the tongue tip behind the upper teeth.'};
 // Daily totals, kept in this browser only: {day: {g: sounds correct, n: sounds checked, c: sentences, e: {sound: errors}}}
 const KEY='pp-progress',hist=()=>{try{const h=JSON.parse(localStorage.getItem(KEY)||'{}');return h&&typeof h==='object'?h:{}}catch{return {}}};
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -133,7 +134,7 @@ const check=async o=>{const blob=o.blob;o.chk.disabled=true;o.rep.hidden=false;(
     if(o.blob!==blob)return;
     const isV=x=>/^[AEIOU]/.test(x),pv=p=>/^[aeiouæɑɒɔəɐɛɜɪʊʌ]/.test(p.p),odd=p=>p.as!=='-'&&isV(p.as)!==pv(p);
     const lim=p=>p.weak&&pv(p)?-5:odd(p)?-4:(STRICT[p.p]||[]).includes(p.as)?0:p.p==='θ'&&p.as==='F'?-4:p.p==='h'&&p.as==='-'?-1:(p.p==='ŋ'&&p.as==='N')||(p.p==='ɛ'&&p.as==='AE')?-4:-2,bs=[...o.t.querySelectorAll('button.w')],bad=[],near=[],off=[];let good=0,all=0;
-    ws.forEach((w,i)=>{const q=ph.filter(p=>p.w===i);if(!q.length)return;const red=q.filter(p=>p.gop<lim(p)),amb=red.length?[]:q.filter(p=>p.gop<0&&p.gop>=lim(p)&&!odd(p)&&!(p.weak&&(pv(p)||p.as==='-'))).sort((a,b)=>a.gop-b.gop).slice(0,1),name=w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'');all+=q.length;good+=q.length-red.length;
+    ws.forEach((w,i)=>{const q=ph.filter(p=>p.w===i);if(!q.length)return;const red=q.filter(p=>p.gop<lim(p)),full=p=>p.p==='ə'&&p.as==='AO'&&p.gop<5&&/wards?$/i.test(name),amb=red.length?[]:q.filter(p=>full(p)||(p.gop<0&&p.gop>=lim(p)&&!odd(p)&&!(p.weak&&(pv(p)||p.as==='-')))).sort((a,b)=>a.gop-b.gop).slice(0,1),name=w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'');all+=q.length;good+=q.length-red.length;
       const gone=red.length>=2&&red.length>q.length*.55;if(gone)off.push([name,i]);else{red.forEach(p=>bad.push([name,q,p,i]));amb.forEach(p=>near.push([name,q,p,i]))}
       if(bs[i])bs[i].className='w '+(red.length?'no':amb.length?'am':'ok')});
     const say1=p=>p.as==='-'?'was missing':odd(p)?'was not clear':'was closer to '+(NAME[p.as]||p.as);
@@ -193,20 +194,25 @@ const getNews=async()=>{let items=[];
   for(let d=0;d<3&&!items.length;d++){const t=new Date(Date.now()-d*864e5),p=[t.getUTCFullYear(),String(t.getUTCMonth()+1).padStart(2,'0'),String(t.getUTCDate()).padStart(2,'0')].join('/');
     try{items=(await json('https://en.wikipedia.org/api/rest_v1/feed/featured/'+p)).news||[]}catch{}}
   if(!items.length)throw Error('none');
-  const pick=shuffle(items).slice(0,4).map(n=>({t:plain(n.story),l:(n.links||[])[0]}));
-  return {text:pick.map(n=>/[.!?]$/.test(n.t)?n.t:n.t+'.').join('\n'),sources:pick.filter(n=>n.l?.content_urls).map(n=>({title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page}))}};
+  return items.map(n=>({t:plain(n.story),l:(n.links||[])[0]})).filter(n=>n.t)};
+const source=n=>n.l?.content_urls?[{title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page}]:[],full1=t=>/[.!?]$/.test(t)?t:t+'.';
+const useText=(text,sources)=>{$('txt').value=text;$('txt').oninput();draw();say('Your new text is ready below.');$('src').textContent='';
+  sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const k=el('a','',u.title);k.href=u.url;k.target='_blank';k.rel='noopener';$('src').append(k)})};
+const showNews=ns=>{const b=$('news');b.textContent='';b.hidden=false;b.append(el('p','h','Choose a story'));
+  ns.forEach(n=>{const x=el('button','story',full1(n.t));x.onclick=()=>{const more=n.l?.extract?shorten(plain(n.l.extract),70):'';b.hidden=true;useText(full1(n.t)+(more?'\n'+more:''),source(n))};b.append(x)});
+  if(ns.length>1){const m=el('button','story mix','Mix: a sentence from each story');m.onclick=()=>{const p=shuffle(ns).slice(0,4);b.hidden=true;useText(p.map(n=>full1(n.t)).join('\n'),p.flatMap(source))};b.append(m)}
+  say('')};
 const getTopic=async q=>{const d=await json('https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)+'&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=max');
   const c=Object.values(d.query?.pages||{}).filter(p=>(p.extract||'').length>200).sort((a,b)=>a.index-b.index).slice(0,3);if(!c.length)throw Error('none');
   const p=shuffle(c)[0];return {text:shorten(p.extract,90),sources:[{title:p.title+WIKI,url:p.fullurl}]}};
 const fetchText=news=>{const bs=[$('mk'),$('nw')],done=()=>bs.forEach(b=>b.disabled=false),ts=$('top').value.split(',').map(x=>x.trim()).filter(Boolean);
   if(!news&&!ts.length)return say('Add a topic first.');
-  bs.forEach(b=>b.disabled=true);$('src').textContent='';say('Fetching a text...');
-  const job=news?getNews():getTopic(ts[Math.floor(Math.random()*ts.length)]);
-  job.then(a=>{$('txt').value=a.text;$('txt').oninput();draw();say('Your new text is ready below.');
-    a.sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const k=el('a','',u.title);k.href=u.url;k.target='_blank';k.rel='noopener';$('src').append(k)})})
-    .catch(()=>say('No text could be fetched. Try again, or paste one.')).finally(done)};
+  bs.forEach(b=>b.disabled=true);$('src').textContent='';say(news?'Fetching the headlines...':'Fetching a text...');
+  $('news').hidden=true;
+  (news?getNews().then(showNews):getTopic(ts[Math.floor(Math.random()*ts.length)]).then(a=>useText(a.text,a.sources)))
+    .catch(()=>say(news?'The news could not be fetched. Try again, or paste a text.':'No text could be fetched. Try again, or paste one.')).finally(done)};
 $('mk').onclick=()=>fetchText(false);$('nw').onclick=()=>fetchText(true);
-$('go').onclick=()=>{say('');$('src').textContent='';draw()};
+$('go').onclick=()=>{say('');$('news').hidden=true;$('src').textContent='';draw()};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').textContent='Slow voice: '+(slow?'on':'off')};
 draw();label();showHist();try{synth?.addEventListener?.('voiceschanged',label)}catch{}
 }</script></body></html>
