@@ -26,6 +26,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t{font-size:22px;font-weight:600;line-height:1.5;padding-right:44px}.t button{all:unset;cursor:pointer;border-bottom:3px dotted var(--line);margin-right:.3em;line-height:1.25}.t button:focus-visible{outline:3px solid var(--gold)}
 .t button.ok{border-bottom:3px solid #2f9e86}.t button.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
+#hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
 .key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key span:first-child{margin-left:0}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
 .star{position:absolute;right:14px;top:14px;width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:2}
@@ -59,8 +60,8 @@ article video{display:block;width:100%;max-width:260px;border-radius:14px;margin
 <label for="txt">Or paste your own</label><textarea id="txt"></textarea>
 <div class="r"><button id="go" class="big">Split into sentences</button></div><p id="msg" role="status"></p></div>
 <h2>Listen, record, compare</h2><p id="prog"></p><div id="bar"><i></i></div>
-<div class="r"><button id="all" class="me">Record the whole text</button><button id="slow" aria-pressed="false">Slow voice: off</button></div>
-<div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes. The first pronunciation check downloads 122 MB, so use Wi-Fi. It compares each sound with British English. It can be wrong about a sound now and then, mostly in names, and it does not judge stress or intonation.</p><p class="key"><span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><div id="list"></div><p class="s">Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></main>
+<div class="r"><button id="all" class="me">Record the whole text</button><button id="gop">My progress</button><button id="slow" aria-pressed="false">Slow voice: off</button></div>
+<div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes. The first pronunciation check downloads 122 MB, so use Wi-Fi. It compares each sound with British English. It can be wrong about a sound now and then, mostly in names, and it does not judge stress or intonation.</p><p class="key"><span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><div id="list"></div><h2 id="ph2">My progress</h2><div class="box" id="hist"></div><p class="s">Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></main>
 <div id="rec" role="dialog" aria-modal="true" aria-label="Camera recorder" hidden><p id="ptxt"></p><video id="cam" autoplay playsinline muted></video>
 <div id="pbar"><p id="live" role="status"></p><button id="pgo">Start recording</button><button id="pnext">Next sentence</button><button id="px">Close</button></div></div>
 <script>{
@@ -97,6 +98,20 @@ const NAME={TH:'"th" in "think"',DH:'"th" in "this"',T:'"t"',D:'"d"',S:'"s"',Z:'
 // Confusions that never occurred in 48 correct British test readings: any evidence for them counts as an error.
 const STRICT={'θ':['T','S'],'ð':['D','Z','T'],'iː':['IH'],'w':['V'],'v':['W','B']};
 const TIP={'θ':'Put the tongue tip lightly between the teeth and let the air flow without stopping.','ð':'Put the tongue tip lightly between the teeth and use the voice.','iː':'Spread the lips and hold the vowel longer.','ɪ':'Relax the mouth and keep the vowel short.','h':'Start with a breath of air.','w':'Round the lips. The teeth do not touch the lip.','v':'Touch the lower lip with the upper teeth and use the voice.','ɜː':'Hold one steady vowel, with no "r" after it.','ŋ':'Finish at the back of the mouth, with no hard "g".','z':'Use the voice: the throat should buzz.','ɹ':'Curl the tongue without touching the roof of the mouth.','æ':'Open the mouth wide.','a':'Open the mouth wide.','ʌ':'Keep it short, with the mouth half open.','ə':'Make it very short and weak.','ɒ':'Round the lips slightly and keep it short.','ɔː':'Round the lips and hold the vowel.','uː':'Round the lips tightly and hold the vowel.','ʊ':'Keep it short, with loosely rounded lips.','əʊ':'Glide from a neutral vowel to rounded lips.','dʒ':'Start with a "d" and use the voice.','tʃ':'Start with a "t".','p':'Release it with a puff of air.','t':'Release it clearly.','k':'Release it with a puff of air.','d':'Use the voice and release it.','l':'Keep the tongue tip behind the upper teeth.'};
+// Daily totals, kept in this browser only: {day: {g: sounds correct, n: sounds checked, c: sentences, e: {sound: errors}}}
+const KEY='pp-progress',hist=()=>{try{const h=JSON.parse(localStorage.getItem(KEY)||'{}');return h&&typeof h==='object'?h:{}}catch{return {}}};
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const log=(good,all,errs)=>{const h=hist(),t=h[today()]??={g:0,n:0,c:0,e:{}};t.g+=good;t.n+=all;t.c++;errs.forEach(p=>t.e[p]=(t.e[p]||0)+1);put(KEY,JSON.stringify(h));showHist()};
+const showHist=()=>{const h=hist(),b=$('hist'),days=Object.keys(h).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&h[d].n>0).sort();b.textContent='';
+  if(!days.length){b.append(el('p','','No results yet. Each pronunciation check you do is added here.'));return}
+  const pct=d=>h[d].g/h[d].n*100;
+  days.slice(-14).reverse().forEach(d=>{const i=days.indexOf(d),row=el('div','d'),bar=el('div','b'),f=el('i'),v=el('div','v',pct(d).toFixed(0)+'%'),df=i?Math.round(pct(d))-Math.round(pct(days[i-1])):null;
+    f.style.width=pct(d)+'%';bar.append(f);const [y,m,q]=d.split('-').map(Number),n=el('div','',d===today()?'Today':new Date(y,m-1,q).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}));n.append(el('small','',h[d].c+(h[d].c===1?' sentence':' sentences')));
+    if(df!==null){const c=el('small',df>0?'up':'',df>0?'up '+df:df<0?'down '+-df:'no change');v.append(c)}row.append(n,bar,v);b.append(row)});
+  const e={};days.slice(-7).forEach(d=>Object.entries(h[d].e||{}).forEach(([p,c])=>e[p]=(e[p]||0)+c));const top=Object.entries(e).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  if(top.length)b.append(el('p','','Sounds to practise: '+top.map(([p,c])=>'/'+p+'/ ('+c+(c===1?' error)':' errors)')).join(', ')));
+  b.append(el('p','s','Percentage of sounds correct each day. Saved in this browser only: clearing browser data deletes it.'));
+  const x=el('button','','Clear my progress');x.onclick=()=>{if(x.dataset.s){try{localStorage.removeItem(KEY)}catch{}showHist()}else{x.dataset.s=1;x.textContent='Tap again to delete everything'}};b.append(x)};
 const audioOf=async blob=>{const c=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});try{const b=await c.decodeAudioData(await blob.arrayBuffer()),x=new Float32Array(b.length);
   for(let k=0;k<b.numberOfChannels;k++){const y=b.getChannelData(k);for(let i=0;i<x.length;i++)x[i]+=y[i]/b.numberOfChannels}return x}finally{c.close()}};
 const timing=x=>{const f=800,e=[];for(let i=0;i+f<=x.length;i+=f){let s=0;for(let k=0;k<f;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/f))}
@@ -117,7 +132,7 @@ const check=async o=>{const blob=o.blob;o.chk.disabled=true;o.rep.hidden=false;o
     const list=(h,a,n)=>{if(!a.length)return;const u=el('ul');a.sort((x,y)=>x[2].gop-y[2].gop).slice(0,n).forEach(x=>u.append(line(x)));o.rep.append(el('p','h',h),u)};
     o.rep.textContent='';
     if(good<all*.55)o.rep.append(el('b','','This did not match the text'),el('p','','Read the sentence exactly as shown, close to the phone, then check again.'));
-    else{const pc=Math.round(good/all*100);o.rep.append(el('b','',pc+'% of sounds correct'),el('p','s',good+' of '+all+' sounds matched British pronunciation.'));
+    else{if(o.logged!==blob){o.logged=blob;log(good,all,bad.map(x=>x[2].p))}const pc=Math.round(good/all*100);o.rep.append(el('b','',pc+'% of sounds correct'),el('p','s',good+' of '+all+' sounds matched British pronunciation.'));
       list('Correct these',bad,6);list('Nearly right',near,4);
       if(off.length)o.rep.append(el('p','','Did not match the text: '+off.join(', ')+'.'));
       if(!bad.length&&!near.length&&!off.length)o.rep.append(el('p','','No pronunciation problems found.'));
@@ -149,7 +164,7 @@ $('pgo').onclick=()=>{if(mr)return stop();const o=cur,c=[],m=mr=new MediaRecorde
   m.start();$('pgo').classList.add('on');$('pgo').textContent='Stop';$('live').textContent='Recording'};
 $('pnext').onclick=()=>{const n=items[items.indexOf(cur)+1];stop();if(n)setTimeout(()=>{show(n);$('pgo').textContent='Start recording'},250)};
 $('px').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rec').hidden)close()});
-$('all').onclick=()=>open(whole);
+$('all').onclick=()=>open(whole);$('gop').onclick=()=>$('ph2').scrollIntoView({behavior:'smooth'});
 const draw=()=>{hush();[...items,whole].forEach(o=>o?.url&&URL.revokeObjectURL(o.url));cheer=false;$('list').textContent=$('whole').textContent='';
   items=split($('txt').value).map(p=>{const o=card(p,true);$('list').append(o.a);return o});
   whole=card($('txt').value.trim(),false);$('whole').append(whole.a);$('whole').hidden=!noCam;$('all').hidden=noCam;
@@ -178,5 +193,5 @@ const fetchText=news=>{const bs=[$('mk'),$('nw')],done=()=>bs.forEach(b=>b.disab
 $('mk').onclick=()=>fetchText(false);$('nw').onclick=()=>fetchText(true);
 $('go').onclick=()=>{say('');$('src').textContent='';draw()};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').textContent='Slow voice: '+(slow?'on':'off')};
-draw();label();try{synth?.addEventListener?.('voiceschanged',label)}catch{}
+draw();label();showHist();try{synth?.addEventListener?.('voiceschanged',label)}catch{}
 }</script></body></html>
