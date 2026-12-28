@@ -18,7 +18,8 @@ export const target = words => words.flatMap(({ word, ipa }, w) => parse(ipa).ma
   if (!st && /^(ɪ|i|ə|ɐ|ʊ|ɛ)$/.test(p)) for (const x of ['AH', 'IH', ...(p === 'ɪ' && all.length - k < 3 ? ['IY'] : []), ...(p === 'ə' ? ['EH', 'UH', 'AO', 'AA'] : [])]) if (!ids.includes(ID[x])) ids.push(ID[x]);
   if (p === 'ɪ' && !st && k < 2 && /^(re|de|be|e|pre)/i.test(word)) ids.push(ID.IY);
   const next = words[w + 1], join = k === all.length - 1 && /^[td]$/.test(p) && next && !VOWEL.test((parse(next.ipa)[0] || { p: 'a' }).p[0]);
-  const soft = p === 'ə' && k && /^(aɪ|aʊ|eɪ|ɔɪ|ɪə)$/.test(all[k - 1].p);
+  // Vowels that British speakers often drop: 'natural', 'family', 'different', 'higher'.
+  const soft = p === 'ə' && k && (/^(aɪ|aʊ|eɪ|ɔɪ|ɪə)$/.test(all[k - 1].p) || (!VOWEL.test(all[k - 1].p) && all[k + 1] && /^[ɹln]$/.test(all[k + 1].p)));
   return { p, st, soft: soft || join, ids, w, k, last: k === all.length - 1, weak }; }));
 const NEG = -1e9;
 // lp: Float32Array of log probabilities, T frames by D symbols.

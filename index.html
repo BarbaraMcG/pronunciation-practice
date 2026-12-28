@@ -26,6 +26,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t{font-size:22px;font-weight:600;line-height:1.5;padding-right:44px}.t button{all:unset;cursor:pointer;border-bottom:3px dotted var(--line);margin-right:.3em;line-height:1.25}.t button:focus-visible{outline:3px solid var(--gold)}
 .t button.ok{border-bottom:3px solid #2f9e86}.t button.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
+.key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key span:first-child{margin-left:0}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
 .star{position:absolute;right:14px;top:14px;width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:2}
 .done .star{fill:var(--gold);stroke:#e09a00;animation:pop .5s}
@@ -58,8 +59,8 @@ article video{display:block;width:100%;max-width:260px;border-radius:14px;margin
 <label for="txt">Or paste your own</label><textarea id="txt"></textarea>
 <div class="r"><button id="go" class="big">Split into sentences</button></div><p id="msg" role="status"></p></div>
 <h2>Listen, record, compare</h2><p id="prog"></p><div id="bar"><i></i></div>
-<div class="r"><button id="all" class="me">Record the whole text</button><button id="slow" aria-pressed="false">Slow model: off</button></div>
-<div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes. The first pronunciation check downloads 122 MB, so use Wi-Fi. It compares each sound with British English. It can be wrong about a sound now and then, mostly in names, and it does not judge stress or intonation.</p><div id="list"></div><p class="s">Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></main>
+<div class="r"><button id="all" class="me">Record the whole text</button><button id="slow" aria-pressed="false">Slow voice: off</button></div>
+<div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes. The first pronunciation check downloads 122 MB, so use Wi-Fi. It compares each sound with British English. It can be wrong about a sound now and then, mostly in names, and it does not judge stress or intonation.</p><p class="key"><span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><div id="list"></div><p class="s">Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></main>
 <div id="rec" role="dialog" aria-modal="true" aria-label="Camera recorder" hidden><p id="ptxt"></p><video id="cam" autoplay playsinline muted></video>
 <div id="pbar"><p id="live" role="status"></p><button id="pgo">Start recording</button><button id="pnext">Next sentence</button><button id="px">Close</button></div></div>
 <script>{
@@ -86,7 +87,7 @@ const progress=()=>{const n=items.filter(o=>o.url).length,k=items.length;$('prog
   if(n===k&&k&&!cheer){cheer=true;confetti()}};
 const setRec=(o,blob)=>{o.blob=blob;o.chk.disabled=false;o.rep.hidden=true;o.t.querySelectorAll('button').forEach(b=>b.className='');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.v.hidden=false;o.both.disabled=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded)check(o)};
 let wk=null,loaded=false,job=0;const jobs=new Map();
-const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=3',{type:'module'});
+const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=4',{type:'module'});
   const fail=m=>{jobs.forEach(j=>j.no(Error(m)));jobs.clear()};
   wk.onerror=()=>{fail('worker');wk=null};
   wk.onmessage=({data:d})=>{if(d.type==='progress')jobs.forEach(j=>j.tell('Downloading the pronunciation checker: '+Math.round(d.part*100)+'% of 122 MB. This happens once.'))
@@ -101,7 +102,7 @@ const audioOf=async blob=>{const c=new (window.AudioContext||window.webkitAudioC
 const timing=x=>{const f=800,e=[];for(let i=0;i+f<=x.length;i+=f){let s=0;for(let k=0;k<f;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/f))}
   const q=[...e].sort((p,r)=>p-r),hi=q[Math.floor(q.length*.95)]||0,lim=Math.max(hi*.12,.002),on=e.map(v=>v>lim),a=on.indexOf(true),z=on.lastIndexOf(true);let best=0,c=0;for(let i=a;i<=z;i++){c=on[i]?0:c+1;best=Math.max(best,c)}
   return {loud:hi,secs:a<0?0:(z-a+1)*.05,pause:best*.05}};
-const check=async o=>{const blob=o.blob;o.chk.disabled=true;o.rep.hidden=false;const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
+const check=async o=>{const blob=o.blob;o.chk.disabled=true;o.rep.hidden=false;o.t.querySelectorAll('button').forEach(b=>b.className='');const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
   try{const x=await audioOf(blob),tm=timing(x);if(tm.loud<.004||tm.secs<.3){tell('The recording is too quiet to check. Move closer and record again.');return}
     if(x.length>16000*32){tell('This recording is too long to check in one go. Record it sentence by sentence.');return}
     const ws=o.p.split(/\s+/),id=++job,ph=await new Promise((ok,no)=>{jobs.set(id,{ok,no,tell});worker().postMessage({id,audio:x,words:ws},[x.buffer])});
@@ -176,6 +177,6 @@ const fetchText=news=>{const bs=[$('mk'),$('nw')],done=()=>bs.forEach(b=>b.disab
     .catch(()=>say('No text could be fetched. Try again, or paste one.')).finally(done)};
 $('mk').onclick=()=>fetchText(false);$('nw').onclick=()=>fetchText(true);
 $('go').onclick=()=>{say('');$('src').textContent='';draw()};
-$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').textContent='Slow model: '+(slow?'on':'off')};
+$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').textContent='Slow voice: '+(slow?'on':'off')};
 draw();label();try{synth?.addEventListener?.('voiceschanged',label)}catch{}
 }</script></body></html>
