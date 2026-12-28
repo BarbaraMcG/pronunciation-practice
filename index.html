@@ -14,7 +14,7 @@ main{padding:0 max(16px,5vw) 60px;max-width:900px;margin:auto}
 h2{font-size:24px;margin:28px 0 6px;line-height:1.2}p{margin:6px 0}
 .box,article{background:var(--card);border-radius:20px;padding:18px;border:2px solid var(--line)}
 article{margin-top:14px;position:relative}
-article:nth-child(3n+1){border-color:#f59a8c}article:nth-child(3n+2){border-color:#4fbcc7}article:nth-child(3n){border-color:var(--gold)}
+article{border:3px solid light-dark(#b9c0c4,#5a6b77)}article.done{border-color:#2f9e86}
 label{display:block;font-weight:600;margin:12px 0 4px}label:first-child{margin-top:0}
 textarea,#top{display:block;width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:120px;resize:vertical}
@@ -27,7 +27,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t button.ok{border-bottom:3px solid #2f9e86}.t button.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
 #hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
-.key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key span:first-child{margin-left:0}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
+.key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
 .star{position:absolute;right:14px;top:14px;width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:2}
 .done .star{fill:var(--gold);stroke:#e09a00;animation:pop .5s}
@@ -61,7 +61,7 @@ article video{display:block;width:100%;max-width:260px;border-radius:14px;margin
 <div class="r"><button id="go" class="big">Split into sentences</button></div><p id="msg" role="status"></p></div>
 <h2>Listen, record, compare</h2><p id="prog"></p><div id="bar"><i></i></div>
 <div class="r"><button id="all" class="me">Record the whole text</button><button id="gop">My progress</button><button id="slow" aria-pressed="false">Slow voice: off</button></div>
-<div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes. The first pronunciation check downloads 122 MB, so use Wi-Fi. It compares each sound with British English. It can be wrong about a sound now and then, mostly in names, and it does not judge stress or intonation.</p><p class="key"><span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><div id="list"></div><h2 id="ph2">My progress</h2><div class="box" id="hist"></div><p class="s">Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></main>
+<div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes. The first pronunciation check downloads 122 MB, so use Wi-Fi. It compares each sound with British English. It can be wrong about a sound now and then, mostly in names, and it does not judge stress or intonation.</p><p class="key"><b>Boxes:</b> grey border, not recorded yet. Green border, recorded.</p><p class="key"><b>Words:</b> <span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><div id="list"></div><h2 id="ph2">My progress</h2><div class="box" id="hist"></div><p class="s">Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></main>
 <div id="rec" role="dialog" aria-modal="true" aria-label="Camera recorder" hidden><p id="ptxt"></p><video id="cam" autoplay playsinline muted></video>
 <div id="pbar"><p id="live" role="status"></p><button id="pgo">Start recording</button><button id="pnext">Next sentence</button><button id="px">Close</button></div></div>
 <script>{
