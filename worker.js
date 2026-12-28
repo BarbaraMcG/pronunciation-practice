@@ -1,7 +1,7 @@
 // Finds the sounds in a recording, on this device. Model: HuBERT phoneme model by Peacockery, exported by ron-jo (Apache 2.0).
 import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs';
 import { phonemize } from 'https://cdn.jsdelivr.net/npm/phonemizer@1.2.1/dist/phonemizer.js';
-import { target, score } from './assess.js?v=3';
+import { target, score } from './assess.js?v=4';
 ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 ort.env.wasm.numThreads = 1;
 const URL_ = 'https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx/resolve/main/hubert_phoneme_int8.onnx', SIZE = 121921968;
@@ -27,6 +27,7 @@ const check = async data => {
     for (let i = 0; i < T; i++) { let mx = -1e9, u = 0; for (let k = 0; k < D; k++) mx = Math.max(mx, z[i * D + k]); for (let k = 0; k < D; k++) u += Math.exp(z[i * D + k] - mx); for (let k = 0; k < D; k++) lp[i * D + k] = z[i * D + k] - mx - Math.log(u); }
     const words = []; for (const w of data.words) words.push({ word: strip(w), ipa: strip(w) ? (await phonemize(strip(w), 'en-gb')).join(' ') : '' });
     const seq = target(words); if (seq.length * 2 + 1 > T * 1.6) throw Error('short');
-    postMessage({ type: 'result', id: data.id, phones: score(lp, T, D, seq).phones.map(p => ({ p: p.p, w: p.w, gop: p.gop, as: p.as, weak: p.weak })) });
+    const r = score(lp, T, D, seq);
+    postMessage({ type: 'result', id: data.id, spans: r.spans, phones: r.phones.map(p => ({ p: p.p, w: p.w, gop: p.gop, as: p.as, weak: p.weak })) });
   } catch (e) { postMessage({ type: 'error', id: data.id, message: String(e?.message || e) }); }
 };

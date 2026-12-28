@@ -36,6 +36,11 @@ export function score(lp, T, D, seq) {
   B[S - 1][T - 1] = 0; if (S > 1) B[S - 2][T - 1] = 0;
   for (let t = T - 2; t >= 0; t--) for (let s = S - 1; s >= 0; s--) { let m = B[s][t + 1] + E[s][t + 1]; if (s + 1 < S) m = Math.max(m, B[s + 1][t + 1] + E[s + 1][t + 1]); if (s + 2 < S && s & 1 && !same((s >> 1) + 1)) m = Math.max(m, B[s + 2][t + 1] + E[s + 2][t + 1]); B[s][t] = m; }
   const best = Math.max(F[S - 1][T - 1], S > 1 ? F[S - 2][T - 1] : NEG);
+  // Frames where the best path visits each sound, used to find each word in the recording.
+  const seen = Array.from({ length: N }, () => [T, 0]);
+  { let st = S > 1 && F[S - 2][T - 1] > F[S - 1][T - 1] ? S - 2 : S - 1;
+    for (let t = T - 1; t >= 0; t--) { if (st & 1) { const q = seen[st >> 1]; q[0] = Math.min(q[0], t); q[1] = Math.max(q[1], t); }
+      if (!t) break; let b = st, m = F[st][t - 1]; if (st && F[st - 1][t - 1] > m) { m = F[st - 1][t - 1]; b = st - 1; } if (st > 1 && st & 1 && !same(st >> 1) && F[st - 2][t - 1] > m) b = st - 2; st = b; } }
   // Best path through "left context, one free symbol d, right context", with everything else fixed.
   const swap = (sl, sr, d) => { // sl: blank state before, sr: blank state after
     let cur = NEG, res = NEG; const pl = sl - 1, nr = sr + 1;
@@ -48,5 +53,8 @@ export function score(lp, T, D, seq) {
     const del = q.soft ? NEG : skip(sl, sr); if (del > alt) { alt = del; as = '-'; }
     if (q.soft) ok = Math.max(ok, skip(sl, sr));
     return { ...q, gop: ok - alt, as }; });
-  return { best: best / T, phones };
+  const W = {}; seq.forEach((q, n) => { const w = W[q.w] ??= [T, 0]; w[0] = Math.min(w[0], seen[n][0]); w[1] = Math.max(w[1], seen[n][1]); });
+  const ks = Object.keys(W).map(Number).sort((a, b) => a - b), spans = {}, sec = f => f * .02 + .0125;
+  ks.forEach((k, i) => { const [a, b] = W[k], p = i ? W[ks[i - 1]][1] : -99, n = i < ks.length - 1 ? W[ks[i + 1]][0] : T + 99; spans[k] = [Math.max(0, sec(a) - Math.min(.14, (a - p) * .01)), sec(b) + Math.min(.2, (n - b) * .01)]; });
+  return { best: best / T, phones, spans };
 }

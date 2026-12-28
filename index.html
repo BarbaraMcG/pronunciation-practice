@@ -23,10 +23,11 @@ button,.f{font:600 16px 'Noto Sans',system-ui,sans-serif;min-height:48px;border-
 button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-visible,#top:focus-visible,.f:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .big{background:var(--ink);color:var(--bg);border-color:var(--ink)}#slow[aria-pressed=true]{background:var(--gold);color:#17303f;border-color:var(--gold)}
 .uk{color:var(--uk)}.me,.f{color:var(--me)}.f input{position:absolute;opacity:0;width:1px;height:1px}
-.t{font-size:22px;font-weight:600;line-height:1.5;padding-right:44px}.t button{all:unset;cursor:pointer;border-bottom:3px dotted var(--line);margin-right:.3em;line-height:1.25}.t button:focus-visible{outline:3px solid var(--gold)}
-.t button.ok{border-bottom:3px solid #2f9e86}.t button.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
-.t button.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
+.t{font-size:22px;font-weight:600;line-height:1.5;padding-right:44px}.t button.w{all:unset;cursor:pointer;border-bottom:3px dotted var(--line);margin-right:.3em;line-height:1.25}.t button.w:focus-visible{outline:3px solid var(--gold)}
+.t button.w.ok{border-bottom:3px solid #2f9e86}.t button.w.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
+.t button.w.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
 #hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.note{display:block;margin:8px 0 14px;padding:12px 14px;border-radius:14px;border-left:0;background:light-dark(#ffe9e4,#43241f);font:16px/1.45 'Noto Sans',system-ui,sans-serif;color:var(--ink)}.note.soft{background:light-dark(#fff4d3,#40361a)}.note p{margin:2px 0}.note .r{margin-top:8px}.note mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.note.soft mark{background:#ffc52e;color:#17303f}.t{padding-right:0!important}.star{z-index:1}article{padding-top:52px}article .star{top:10px}
 .key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
 .star{position:absolute;right:14px;top:14px;width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:2}
@@ -80,20 +81,20 @@ const split=s=>s.split(/\n+/).flatMap(line=>{const raw=window.Intl?.Segmenter?[.
   raw.forEach(x=>{if(out.length&&ABB.test(out[out.length-1]))out[out.length-1]+=x;else out.push(x)});return out}).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>/[\p{L}\d]/u.test(x)).flatMap(halve);
 const synth=window.speechSynthesis,brit=()=>{try{return synth?.getVoices().find(v=>/^en[-_]GB/i.test(v.lang))}catch{return null}};
 const label=()=>$('voice').textContent=brit()?'Model voice: British English, from this device.':'No British voice was found on this device.';
-const hush=()=>{document.querySelectorAll('main video').forEach(v=>v.pause());try{synth?.cancel()}catch{}};
+const hush=()=>{try{src?.stop()}catch{}document.querySelectorAll('main video').forEach(v=>v.pause());try{synth?.cancel()}catch{}};
 const speak=t=>{hush();const b=brit();if(!b)return say("No British voice was found. Install English (UK) in your phone's text-to-speech settings.");
   const u=new SpeechSynthesisUtterance(t);u.voice=b;u.lang=b.lang;u.rate=slow?.6:.95;synth.speak(u)};
 const confetti=()=>{for(let i=0;i<40;i++){const b=el('i','bit');b.style.cssText=`left:${Math.random()*98}%;background:${['#f0604d','#ffc52e','#0b8a98','#2f9e86'][i%4]};animation-delay:${Math.random()*.7}s`;document.body.append(b);setTimeout(()=>b.remove(),3600)}};
 const progress=()=>{const n=items.filter(o=>o.url).length,k=items.length;$('prog').textContent=n===k&&k?'All '+k+' sentences recorded. Well done!':n+' of '+k+' sentences recorded';$('bar').firstElementChild.style.width=(k?n/k*100:0)+'%';
   if(n===k&&k&&!cheer){cheer=true;confetti()}};
-const setRec=(o,blob)=>{o.blob=blob;o.chk.disabled=false;o.rep.hidden=true;o.t.querySelectorAll('button').forEach(b=>b.className='');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.v.hidden=false;o.both.disabled=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded)check(o)};
+const setRec=(o,blob)=>{o.blob=blob;o.chk.disabled=false;o.rep.hidden=true;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.v.hidden=false;o.both.disabled=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded)check(o)};
 let wk=null,loaded=false,job=0;const jobs=new Map();
-const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=6',{type:'module'});
+const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=7',{type:'module'});
   const fail=m=>{jobs.forEach(j=>j.no(Error(m)));jobs.clear()};
   wk.onerror=()=>{fail('worker');wk=null};
   wk.onmessage=({data:d})=>{if(d.type==='progress')jobs.forEach(j=>j.tell('Downloading the pronunciation checker: '+Math.round(d.part*100)+'% of 122 MB. This happens once.'))
     else if(d.type==='ready'){loaded=true;jobs.forEach(j=>j.tell('Checking each sound. This can take up to a minute on a phone...'))}
-    else{const j=jobs.get(d.id);jobs.delete(d.id);d.type==='result'?j?.ok(d.phones):j?.no(Error(d.message))}};return wk};
+    else{const j=jobs.get(d.id);jobs.delete(d.id);d.type==='result'?j?.ok(d):j?.no(Error(d.message))}};return wk};
 const NAME={TH:'"th" in "think"',DH:'"th" in "this"',T:'"t"',D:'"d"',S:'"s"',Z:'"z"',F:'"f"',V:'"v"',W:'"w"',B:'"b"',P:'"p"',K:'"k"',G:'"g"',HH:'"h"',M:'"m"',N:'"n"',NG:'"ng" in "sing"',L:'"l"',R:'"r"',Y:'"y" in "yes"',CH:'"ch"',JH:'"j"',SH:'"sh"',ZH:'"s" in "measure"',IY:'long "ee" in "sheep"',IH:'short "i" in "ship"',EH:'"e" in "bed"',AE:'"a" in "cat"',AA:'"a" in "father"',AO:'"aw" in "thought"',UH:'"u" in "put"',UW:'"oo" in "food"',AH:'"u" in "cup"',ER:'"ir" in "bird"',EY:'"ay" in "day"',AY:'"i" in "time"',OY:'"oy" in "boy"',AW:'"ow" in "now"',OW:'"o" in "go"'};
 // Confusions that never occurred in 48 correct British test readings: any evidence for them counts as an error.
 const STRICT={'θ':['T','S'],'ð':['D','Z','T'],'iː':['IH'],'w':['V'],'v':['W','B']};
@@ -112,35 +113,49 @@ const showHist=()=>{const h=hist(),b=$('hist'),days=Object.keys(h).filter(d=>/^\
   if(top.length)b.append(el('p','','Sounds to practise: '+top.map(([p,c])=>'/'+p+'/ ('+c+(c===1?' error)':' errors)')).join(', ')));
   b.append(el('p','s','Percentage of sounds correct each day. Saved in this browser only: clearing browser data deletes it.'));
   const x=el('button','','Clear my progress');x.onclick=()=>{if(x.dataset.s){try{localStorage.removeItem(KEY)}catch{}showHist()}else{x.dataset.s=1;x.textContent='Tap again to delete everything'}};b.append(x)};
+// Puts each note under the line of text that holds its word.
+const place=o=>{const bs=[...o.t.querySelectorAll('button.w')];(o.notes||[]).forEach(n=>n.remove());if(!o.notes?.length)return;
+  const top=bs.map(b=>b.offsetTop),at=o.notes.map(n=>{const k=+n.dataset.k;let j=k;while(j+1<bs.length&&Math.abs(top[j+1]-top[k])<8)j++;return j});
+  o.notes.map((n,z)=>[n,at[z]]).reverse().forEach(([n,j])=>bs[j].after(n))};
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;items.forEach(place)}});
+let actx=null,src=null;const clip=(x,a,b)=>{hush();try{src?.stop()}catch{}actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume();
+  const f=16000,u=x.slice(Math.floor(a*f),Math.ceil(b*f)),m=u.reduce((p,q)=>Math.max(p,Math.abs(q)),0)||1,n=Math.min(160,u.length>>2);for(let i=0;i<u.length;i++)u[i]*=.9/m*Math.min(1,i/n,(u.length-1-i)/n);
+  const g=actx.createBuffer(1,u.length,f);g.copyToChannel(u,0);src=actx.createBufferSource();src.buffer=g;src.connect(actx.destination);src.start()};
 const audioOf=async blob=>{const c=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});try{const b=await c.decodeAudioData(await blob.arrayBuffer()),x=new Float32Array(b.length);
   for(let k=0;k<b.numberOfChannels;k++){const y=b.getChannelData(k);for(let i=0;i<x.length;i++)x[i]+=y[i]/b.numberOfChannels}return x}finally{c.close()}};
 const timing=x=>{const f=800,e=[];for(let i=0;i+f<=x.length;i+=f){let s=0;for(let k=0;k<f;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/f))}
   const q=[...e].sort((p,r)=>p-r),hi=q[Math.floor(q.length*.95)]||0,lim=Math.max(hi*.12,.002),on=e.map(v=>v>lim),a=on.indexOf(true),z=on.lastIndexOf(true);let best=0,c=0;for(let i=a;i<=z;i++){c=on[i]?0:c+1;best=Math.max(best,c)}
   return {loud:hi,secs:a<0?0:(z-a+1)*.05,pause:best*.05}};
-const check=async o=>{const blob=o.blob;o.chk.disabled=true;o.rep.hidden=false;o.t.querySelectorAll('button').forEach(b=>b.className='');const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
+const check=async o=>{const blob=o.blob;o.chk.disabled=true;o.rep.hidden=false;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
   try{const x=await audioOf(blob),tm=timing(x);if(tm.loud<.004||tm.secs<.3){tell('The recording is too quiet to check. Move closer and record again.');return}
     if(x.length>16000*32){tell('This recording is too long to check in one go. Record it sentence by sentence.');return}
-    const ws=o.p.split(/\s+/),id=++job,ph=await new Promise((ok,no)=>{jobs.set(id,{ok,no,tell});worker().postMessage({id,audio:x,words:ws},[x.buffer])});
+    const ws=o.p.split(/\s+/),id=++job,res=await new Promise((ok,no)=>{jobs.set(id,{ok,no,tell});worker().postMessage({id,audio:x,words:ws})}),ph=res.phones,spans=res.spans||{};
     if(o.blob!==blob)return;
     const isV=x=>/^[AEIOU]/.test(x),pv=p=>/^[aeiouæɑɒɔəɐɛɜɪʊʌ]/.test(p.p),odd=p=>p.as!=='-'&&isV(p.as)!==pv(p);
-    const lim=p=>p.weak&&pv(p)?-5:odd(p)?-4:(STRICT[p.p]||[]).includes(p.as)?0:p.p==='θ'&&p.as==='F'?-4:p.p==='h'&&p.as==='-'?-1:(p.p==='ŋ'&&p.as==='N')||(p.p==='ɛ'&&p.as==='AE')?-4:-2,bs=[...o.t.querySelectorAll('button')],bad=[],near=[],off=[];let good=0,all=0;
+    const lim=p=>p.weak&&pv(p)?-5:odd(p)?-4:(STRICT[p.p]||[]).includes(p.as)?0:p.p==='θ'&&p.as==='F'?-4:p.p==='h'&&p.as==='-'?-1:(p.p==='ŋ'&&p.as==='N')||(p.p==='ɛ'&&p.as==='AE')?-4:-2,bs=[...o.t.querySelectorAll('button.w')],bad=[],near=[],off=[];let good=0,all=0;
     ws.forEach((w,i)=>{const q=ph.filter(p=>p.w===i);if(!q.length)return;const red=q.filter(p=>p.gop<lim(p)),amb=red.length?[]:q.filter(p=>p.gop<0&&p.gop>=lim(p)&&!odd(p)&&!(p.weak&&(pv(p)||p.as==='-'))).sort((a,b)=>a.gop-b.gop).slice(0,1),name=w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'');all+=q.length;good+=q.length-red.length;
-      const gone=red.length>=2&&red.length>q.length*.55;if(gone)off.push(name);else{red.forEach(p=>bad.push([name,q,p]));amb.forEach(p=>near.push([name,q,p]))}
-      if(bs[i])bs[i].className=red.length?'no':amb.length?'am':'ok'});
-    const ipa=(q,x)=>{const e=el('span','ip','/');q.forEach(p=>e.append(p===x?el('mark','',p.p):p.p));e.append('/');return e};
-    const line=([w,q,p])=>{const l=el('li'),b=el('strong','',w+' ');l.append(b,ipa(q,p),p.as==='-'?' The marked sound was missing. ':odd(p)?' The marked sound was not clear. ':' The marked sound was closer to '+(NAME[p.as]||p.as)+'. ',TIP[p.p]||'Play the model and copy it.');return l};
-    const list=(h,a,n)=>{if(!a.length)return;const u=el('ul');a.sort((x,y)=>x[2].gop-y[2].gop).slice(0,n).forEach(x=>u.append(line(x)));o.rep.append(el('p','h',h),u)};
+      const gone=red.length>=2&&red.length>q.length*.55;if(gone)off.push([name,i]);else{red.forEach(p=>bad.push([name,q,p,i]));amb.forEach(p=>near.push([name,q,p,i]))}
+      if(bs[i])bs[i].className='w '+(red.length?'no':amb.length?'am':'ok')});
+    const say1=p=>p.as==='-'?'was missing':odd(p)?'was not clear':'was closer to '+(NAME[p.as]||p.as);
+    const note=k=>{const q=ph.filter(p=>p.w===k),red=bad.filter(z=>z[3]===k).map(z=>z[2]),amb=near.filter(z=>z[3]===k).map(z=>z[2]),lost=off.some(z=>z[1]===k),hit=red.length?red:amb;if(!hit.length&&!lost)return;
+      const n=el('div','note'+(red.length||lost?'':' soft')),h=el('p'),e=el('span','ip','/');h.append(el('strong','',ws[k].replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'')+' '));
+      q.forEach(p=>e.append(hit.includes(p)?el('mark','',p.p):p.p));e.append('/');h.append(e);n.append(h);
+      if(lost)n.append(el('p','','This word did not match the text. Compare the two recordings.'));
+      else hit.forEach(p=>n.append(el('p','','The /'+p.p+'/ '+say1(p)+'. '+(p.as==='-'||!odd(p)?TIP[p.p]||'':'')))) ;
+      const r=el('div','r'),me=el('button','me','▶ Mine'),mo=el('button','uk','▶ Model');me.setAttribute('aria-label','Play my recording of this word');mo.setAttribute('aria-label','Play the British model of this word');
+      const sp=spans[k];if(sp){me.onclick=()=>clip(x,sp[0],sp[1]);n.dataset.a=sp[0].toFixed(2);n.dataset.b=sp[1].toFixed(2);r.append(me)}
+      mo.onclick=()=>speak(ws[k].replace(/[^\p{L}\p{N}'’-]/gu,''));r.append(mo);n.append(r);n.dataset.k=k;return n};
     o.rep.textContent='';
     if(good<all*.55)o.rep.append(el('b','','This did not match the text'),el('p','','Read the sentence exactly as shown, close to the phone, then check again.'));
     else{if(o.logged!==blob){o.logged=blob;log(good,all,bad.map(x=>x[2].p))}const pc=Math.round(good/all*100);o.rep.append(el('b','',pc+'% of sounds correct'),el('p','s',good+' of '+all+' sounds matched British pronunciation.'));
-      list('Correct these',bad,6);list('Nearly right',near,4);
-      if(off.length)o.rep.append(el('p','','Did not match the text: '+off.join(', ')+'.'));
+      if(bs.length)o.notes=ws.map((_,k)=>note(k)).filter(Boolean);else{o.notes=[];ws.forEach((_,k)=>{const n=note(k);if(n)o.rep.append(n)})}
+      place(o);if(o.notes.length)o.rep.append(el('p','','Each marked word is explained just below it, with your recording and the model.'));
       if(!bad.length&&!near.length&&!off.length)o.rep.append(el('p','','No pronunciation problems found.'));
       const wpm=Math.round(ws.length/tm.secs*60);if(ws.length>=5)o.rep.append(el('p','s','Pace: '+wpm+' words a minute'+(wpm>215?', which is fast.':wpm<90?', which is slow.':', a comfortable speed.')))}}
   catch(e){tell(e?.message==='short'?'The recording is too short for this text. Read the whole sentence.':/decode/i.test(e?.name+e?.message)?'This recording could not be read for checking.':'The pronunciation checker could not run. Check your connection and try again.');console.error(e)}
   finally{o.chk.disabled=!o.blob}};
 const card=(p,words)=>{const o={p},a=o.a=el('article'),t=el('div','t');
-  if(words)p.split(/\s+/).forEach(w=>{const b=el('button','',w);b.onclick=()=>speak(w.replace(/[^\p{L}\p{N}'’-]/gu,''));t.append(b,' ')});else t.textContent='Whole text';
+  if(words)p.split(/\s+/).forEach(w=>{const b=el('button','w',w);b.onclick=()=>speak(w.replace(/[^\p{L}\p{N}'’-]/gu,''));t.append(b,' ')});else t.textContent='Whole text';
   a.insertAdjacentHTML('beforeend','<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>');
   const r=el('div','r'),m=el('button','uk','Model');m.onclick=()=>speak(p);
   o.rb=el('button','me','Record');o.rb.onclick=()=>open(o);o.rb.hidden=noCam;
