@@ -23,6 +23,29 @@ export const target = words => words.map(q => ({ ...q, ipa: WEAKFORM[q.word.toLo
   // Sounds that native speakers often drop or merge: the weak vowel in 'natural', 'computer', 'higher', and 'r' after a weak vowel, which the model hears as one sound.
   const soft = (p === 'ə' && !st && (all.length > 2 || word.toLowerCase() === 'a')) || (p === 'ɹ' && k > 0 && /^(ə|ɜː|ɐ)$/.test(all[k - 1].p));
   return { p, st, soft: soft || join, ids, w, k, last: k === all.length - 1, weak }; }));
+// Vowel limits, in tenths, from 170 readings by ten British voices: a vowel is marked when another vowel fits it better than this. '0' after a sound means unstressed.
+const VS = 'AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW'.split(' ');
+const LIMIT = Object.fromEntries(`ɪ:41,18,-3,47,49,30,-1,20,15,x,11,40,55,45,28
+iː:39,18,9,41,47,15,1,28,4,-39,x,38,55,40,21
+i0:55,45,x,55,55,34,45,39,37,x,x,55,55,55,34
+ɪ0:37,23,x,33,41,30,26,18,30,x,48,29,55,31,9
+a:-13,x,-33,8,-5,-5,5,7,12,8,23,8,42,30,22
+ʌ:12,-2,x,12,38,36,10,35,41,12,43,22,55,28,33
+ə0:38,38,x,33,48,44,22,x,41,x,25,28,55,x,-11
+ɒ:x,-8,-66,x,-1,15,-5,18,17,-15,18,-3,39,8,11
+ɔː:-10,0,-45,x,4,0,-3,-15,10,-14,-6,-41,23,-27,-15
+ɐ0:32,25,x,24,44,44,32,x,32,x,39,22,55,38,29
+ʊ:-13,-8,-45,-9,-11,-13,-24,-34,-12,-37,-21,-28,10,x,-14
+uː:9,5,-13,7,13,-1,-40,2,-9,-36,-41,-3,24,-3,x
+ɜː:-26,-126,-47,-18,-20,-27,-59,x,-26,-30,-14,-38,14,-15,1
+eɪ:28,8,3,32,36,0,-12,18,x,-30,-21,31,46,26,20
+aʊ:-26,-50,-40,-12,x,-78,-30,-11,-24,-37,-21,-20,3,9,5
+ɛ:-6,-27,-39,10,6,-3,x,-2,-13,-14,-8,2,38,15,9
+əʊ:-1,6,-47,0,16,26,-1,3,23,-3,27,x,39,8,2
+aɪ:9,-12,-12,15,10,x,-9,10,-53,-13,-14,-2,17,17,14
+ɑː:x,8,-18,x,24,15,6,-4,22,14,26,8,49,25,25
+eə:-1,-5,-23,2,11,12,x,-29,-4,-16,2,-2,33,-4,2`.split('\n').map(r => { const [k, v] = r.split(':'); return [k, v.split(',').map(x => x === 'x' ? 0 : x / 10)]; }));
+const other = (q, ok, val) => { const lim = LIMIT[q.p + (q.st ? '' : '0')] || LIMIT[q.p]; let r = null, m = 0; VS.forEach((v, i) => { if (q.ids.includes(ID[v])) return; const g = ok - val[ID[v]] - (lim ? lim[i] : 0); if (g < m) { m = g; r = v; } }); return r; };
 const NEG = -1e9;
 // lp: Float32Array of log probabilities, T frames by D symbols.
 export function score(lp, T, D, seq) {
@@ -48,11 +71,11 @@ export function score(lp, T, D, seq) {
       const out = t < T - 1 ? Math.max(B[sr][t + 1] + E[sr][t + 1], nr < S ? B[nr][t + 1] + E[nr][t + 1] : NEG) : (sr === S - 1 ? 0 : NEG); res = Math.max(res, cur + out); }
     return res; };
   const skip = (sl, sr) => { let r = NEG; for (let t = 0; t < T - 1; t++) { const a = Math.max(F[sl][t], sl ? F[sl - 1][t] : NEG); const b = Math.max(B[sr][t + 1] + E[sr][t + 1], sr + 1 < S ? B[sr + 1][t + 1] + E[sr + 1][t + 1] : NEG); r = Math.max(r, a + b); } return r; };
-  const phones = seq.map((q, n) => { const sl = 2 * n, sr = 2 * n + 2; let ok = NEG, alt = NEG, as = null;
-    for (let d = 0; d < 39; d++) { const v = swap(sl, sr, d); if (q.ids.includes(d)) ok = Math.max(ok, v); else if (v > alt) { alt = v; as = V[d]; } }
+  const phones = seq.map((q, n) => { const sl = 2 * n, sr = 2 * n + 2; let ok = NEG, alt = NEG, as = null; const val = [];
+    for (let d = 0; d < 39; d++) { const v = val[d] = swap(sl, sr, d); if (q.ids.includes(d)) ok = Math.max(ok, v); else if (v > alt) { alt = v; as = V[d]; } }
     const del = q.soft ? NEG : skip(sl, sr); if (del > alt) { alt = del; as = '-'; }
     if (q.soft) ok = Math.max(ok, skip(sl, sr));
-    return { ...q, gop: ok - alt, as }; });
+    return { ...q, gop: ok - alt, as, tv: VOWEL.test(q.p) && !q.weak ? other(q, ok, val) : undefined }; });
   const W = {}; seq.forEach((q, n) => { const w = W[q.w] ??= [T, 0]; w[0] = Math.min(w[0], seen[n][0]); w[1] = Math.max(w[1], seen[n][1]); });
   const ks = Object.keys(W).map(Number).sort((a, b) => a - b), spans = {}, sec = f => f * .02 + .0125;
   ks.forEach((k, i) => { const [a, b] = W[k], p = i ? W[ks[i - 1]][1] : -99, n = i < ks.length - 1 ? W[ks[i + 1]][0] : T + 99; spans[k] = [Math.max(0, sec(a) - Math.min(.14, (a - p) * .01)), sec(b) + Math.min(.2, (n - b) * .01)]; });
