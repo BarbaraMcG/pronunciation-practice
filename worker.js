@@ -24,6 +24,6 @@ onmessage = async ({ data }) => {
     for (let i = 0; i < T; i++) { let mx = -1e9, u = 0; for (let k = 0; k < D; k++) mx = Math.max(mx, z[i * D + k]); for (let k = 0; k < D; k++) u += Math.exp(z[i * D + k] - mx); for (let k = 0; k < D; k++) lp[i * D + k] = z[i * D + k] - mx - Math.log(u); }
     const words = []; for (const w of data.words) words.push({ word: strip(w), ipa: strip(w) ? (await phonemize(strip(w), 'en-gb')).join(' ') : '' });
     const seq = target(words); if (seq.length * 2 + 1 > T * 1.6) throw Error('short');
-    postMessage({ type: 'result', id: data.id, phones: score(lp, T, D, seq).phones.map(p => ({ p: p.p, w: p.w, gop: p.gop, as: p.as })) });
+    postMessage({ type: 'result', id: data.id, phones: score(lp, T, D, seq).phones.map(p => ({ p: p.p, w: p.w, gop: p.gop, as: p.as, weak: p.weak })) });
   } catch (e) { postMessage({ type: 'error', id: data.id, message: String(e?.message || e) }); }
 };
