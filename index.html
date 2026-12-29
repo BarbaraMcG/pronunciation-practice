@@ -58,10 +58,10 @@ article video{display:block;width:100%;max-width:260px;border-radius:14px;margin
 <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M606 96q-10 14 0 30"/><path d="M588 86q-17 24 0 50"/><path d="M570 76q-24 34 0 70"/></g></svg></header>
 <main><h2>Choose a text</h2><div class="box">
 <label for="top">Topics, separated by commas</label><input id="top" type="text">
-<div class="r"><button id="mk">From my topics</button><button id="nw">Today's news</button></div><div id="news" hidden></div><div class="s" id="src"></div>
-<label for="txt">Or paste your own</label><textarea id="txt"></textarea>
+<div class="r"><button id="mk">From my topics</button><button id="nw">Today's news</button></div><div id="news" hidden></div>
+<label for="txt">Or paste your own</label><textarea id="txt" placeholder="Paste your text here"></textarea>
 <div class="r"><button id="go" class="big">Split into sentences</button></div><p id="msg" role="status"></p></div>
-<h2>Listen, record, compare</h2><p id="prog"></p><div id="bar"><i></i></div>
+<h2>Listen, record, compare</h2><div class="s" id="src"></div><p id="prog"></p><div id="bar"><i></i></div>
 <div class="r"><button id="all" class="me">Record the whole text</button><button id="gop">My progress</button><button id="slow" aria-pressed="false">Slow voice: off</button></div>
 <div id="whole"></div><p class="s" id="voice"></p><p class="s">Tap a word to hear it alone. Recordings stay on this page only and disappear when it closes. The first pronunciation check downloads 122 MB, so use Wi-Fi. It compares each sound with British English. It can be wrong about a sound now and then, mostly in names, and it does not judge stress or intonation.</p><p class="key"><b>Boxes:</b> grey border, not recorded yet. Green border, recorded.</p><p class="key"><b>Words:</b> <span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><div id="list"></div><h2 id="ph2">My progress</h2><div class="box" id="hist"></div><p class="s">Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></main>
 <div id="rec" role="dialog" aria-modal="true" aria-label="Camera recorder" hidden><p id="ptxt"></p><video id="cam" autoplay playsinline muted></video>
@@ -71,9 +71,9 @@ const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElemen
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let slow=false,items=[],whole=null,noCam=!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder,st=null,mr=null,cur=null,opening=0,cheer=false;
 const say=m=>$('msg').textContent=m;
-$('txt').value=get('pp-text','This Thursday, three researchers will share their work on word meaning. They thought the ship would leave at six, but the sheep were still asleep.');
+let text=get('pp-text','This Thursday, three researchers will share their work on word meaning. They thought the ship would leave at six, but the sheep were still asleep.');
 $('top').value=get('pp-topics','semantic change, Latin language, digital humanities, corpus linguistics, history of artificial intelligence, open data');
-$('txt').oninput=()=>put('pp-text',$('txt').value);$('top').oninput=()=>put('pp-topics',$('top').value);
+$('top').oninput=()=>put('pp-topics',$('top').value);
 const ABB=/(?:^|[\s(])(?:Dr|Mr|Mrs|Ms|Prof|St|Sr|Jr|vs|etc|e\.g|i\.e|cf|c|ca|No|Fig|approx|[A-Z])\.\s*$/;
 const halve=x=>{const w=x.split(/\s+/);if(w.length<=30)return [x];
   const cuts=w.map((y,i)=>[i+1,y]).filter(([i,y])=>/[,;:\u2013\u2014]$/.test(y)&&i>=7&&w.length-i>=7);if(!cuts.length)return [x];
@@ -184,8 +184,8 @@ $('pnext').onclick=()=>{const n=items[items.indexOf(cur)+1];stop();if(n)setTimeo
 $('px').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rec').hidden)close()});
 $('all').onclick=()=>open(whole);$('gop').onclick=()=>$('ph2').scrollIntoView({behavior:'smooth'});
 const draw=()=>{hush();[...items,whole].forEach(o=>o?.url&&URL.revokeObjectURL(o.url));cheer=false;$('list').textContent=$('whole').textContent='';
-  items=split($('txt').value).map(p=>{const o=card(p,true);$('list').append(o.a);return o});
-  whole=card($('txt').value.trim(),false);$('whole').append(whole.a);$('whole').hidden=!noCam;$('all').hidden=noCam;
+  items=split(text).map(p=>{const o=card(p,true);$('list').append(o.a);return o});
+  whole=card(text.trim(),false);$('whole').append(whole.a);$('whole').hidden=!noCam;$('all').hidden=noCam;
   if(!items.length)say('Paste some text first.');progress()};
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const json=async u=>{const q=await fetch(u);if(!q.ok)throw Error(q.status);return q.json()};
@@ -204,7 +204,8 @@ const getNews=async()=>{let items=[];
   if(!items.length)throw Error('none');
   return items.map(n=>{const t=plain(n.story),ls=n.links||[];return {t,l:ls[0],pic:picture(t,ls)}}).filter(n=>n.t)};
 const source=n=>n.l?.content_urls?[{title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page,pic:n.pic}]:[],full1=t=>/[.!?]$/.test(t)?t:t+'.';
-const useText=(text,sources)=>{$('txt').value=text;$('txt').oninput();draw();say('Your new text is ready below.');put('pp-src',JSON.stringify({text,sources}));showSrc(sources)};
+const setText=t=>{text=t;put('pp-text',t);draw()};
+const useText=(text,sources)=>{setText(text);say('Your new text is ready below.');put('pp-src',JSON.stringify({text,sources}));showSrc(sources)};
 const showSrc=sources=>{$('src').textContent='';
   sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const r=el('div'),b=el('span'),k=(t,url)=>{const a=el('a','',t);a.href=url;a.target='_blank';a.rel='noopener';b.append(a)};r.append(thumb(u.pic),b);k(u.title,u.url);if(u.pic&&credit(u.pic))k('Picture credit',credit(u.pic));$('src').append(r)})};
 const showNews=ns=>{const b=$('news');b.textContent='';b.hidden=false;b.append(el('p','h','Choose a story'));
@@ -221,7 +222,7 @@ const fetchText=news=>{const bs=[$('mk'),$('nw')],done=()=>bs.forEach(b=>b.disab
   (news?getNews().then(showNews):getTopic(ts[Math.floor(Math.random()*ts.length)]).then(a=>useText(a.text,a.sources)))
     .catch(()=>say(news?'The news could not be fetched. Try again, or paste a text.':'No text could be fetched. Try again, or paste one.')).finally(done)};
 $('mk').onclick=()=>fetchText(false);$('nw').onclick=()=>fetchText(true);
-$('go').onclick=()=>{say('');$('news').hidden=true;$('src').textContent='';draw()};
+$('go').onclick=()=>{const t=$('txt').value.trim();if(!t){say('Paste some text in the box first.');$('txt').focus();return}$('news').hidden=true;$('src').textContent='';setText(t);$('txt').value='';say('Your new text is ready below.')};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').textContent='Slow voice: '+(slow?'on':'off')};
-draw();label();showHist();try{const o=JSON.parse(get('pp-src','null'));if(o&&o.text===$('txt').value)showSrc(o.sources)}catch{}try{synth?.addEventListener?.('voiceschanged',label)}catch{}
+draw();label();showHist();try{const o=JSON.parse(get('pp-src','null'));if(o&&o.text===text)showSrc(o.sources)}catch{}try{synth?.addEventListener?.('voiceschanged',label)}catch{}
 }</script></body></html>
