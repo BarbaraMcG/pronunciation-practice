@@ -232,7 +232,7 @@ const showNews=ns=>{const b=$('news');b.textContent='';panel('news');b.append(el
   if(ns.length>1){const m=el('button','story mix','Mix: a sentence from each story');m.onclick=()=>{const p=shuffle(ns).slice(0,4);useText(p.map(n=>full1(n.t)).join('\n'),p.flatMap(source))};b.append(m)}
   say('')};
 const getTopic=async q=>{const d=await json('https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)+'&prop=extracts%7Cinfo%7Cpageimages&piprop=thumbnail&pithumbsize=330&pilimit=max&inprop=url&exintro=1&explaintext=1&exlimit=max');
-  const c=Object.values(d.query?.pages||{}).filter(p=>(p.extract||'').length>200).sort((a,b)=>a.index-b.index).slice(0,3);if(!c.length)throw Error('none');
+  const c=Object.values(d.query?.pages||{}).filter(p=>(p.extract||'').length>200&&!/^(List|Lists|Index|Outline|Glossary) of /.test(p.title)).sort((a,b)=>a.index-b.index).slice(0,3);if(!c.length)throw Error('none');
   const p=shuffle(c)[0];return {text:shorten(p.extract,90),sources:[{title:p.title+WIKI,url:p.fullurl,pic:free(p.thumbnail)}]}};
 const busy=(m,p,fail)=>{const bs=[...document.querySelectorAll('.tabs button,.chip')];bs.forEach(b=>b.disabled=true);say(m);p.catch(()=>say(fail)).finally(()=>bs.forEach(b=>b.disabled=false))};
 const topics=()=>$('top').value.split(',').map(x=>x.trim()).filter(Boolean);
