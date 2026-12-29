@@ -49,7 +49,7 @@ article video{display:block;width:100%;max-width:260px;border-radius:14px;margin
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tabs button{justify-content:center;padding:8px 6px}.tabs [aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .opt{gap:8px}.opt button{padding:8px 13px}@media(min-width:600px){#art{height:26vw;max-height:320px}}
 #msg:empty,#voice:empty{display:none}#msg{margin:12px 0 0}#topics,#paste{margin-top:14px}#topics .r{gap:8px;margin-top:8px}.chip{min-height:44px;padding:6px 14px;font-weight:400;border-color:var(--line);text-align:left}#tedit{margin-top:12px}
-article{scroll-margin-top:12px}article .num{position:absolute;left:18px;top:14px;margin:0;font-size:15px;color:var(--soft)}article>.r{gap:8px}article>.r button{padding:8px 14px}article video{max-width:200px}
+article{scroll-margin-top:12px}#list article{padding-top:6px}.hd{all:unset;box-sizing:border-box;display:block;width:100%;min-height:48px;padding:10px 44px 6px 0;cursor:pointer;font-size:15px;color:var(--soft)}.hd:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}.hd::before{content:'';display:inline-block;width:8px;height:8px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);margin:0 12px 0 3px;transition:transform .15s}.shut .hd::before{transform:rotate(-45deg)}.hd b{color:var(--ink);margin-left:10px}.hd .pv{display:none}.shut .hd .pv{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600;font-size:17px;margin-top:2px}#list article.shut{padding-bottom:6px}.shut>:not(.hd):not(.star){display:none!important}article>.r{gap:8px}article>.r button{padding:8px 14px}article video{max-width:200px}
 .rep{margin:0 0 12px}.rep p{margin:2px 0}#go2{width:100%;justify-content:center;margin-top:14px;font-size:18px;min-height:54px}
 details{margin-top:14px;color:var(--soft);font-size:15px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--ink)}summary::before{content:'?';display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid;margin-right:8px;font-size:14px;flex:none}
 #pbar .main{background:var(--gold);border-color:var(--gold)}
@@ -72,7 +72,7 @@ details{margin-top:14px;color:var(--soft);font-size:15px}summary{cursor:pointer;
 <h2 id="ph1">Practise</h2><div class="s" id="src"></div><p id="prog"></p><div id="bar"><i></i></div>
 <button id="go2" class="big">Practise</button>
 <div class="r opt"><button id="slow" aria-pressed="false">Slow voice</button><button id="gop">Progress</button><button id="all" aria-label="Record the whole text">Whole text</button></div>
-<details><summary>How it works</summary><p>Tap a word to hear it alone. Record a sentence, and each sound is compared with British English.</p><p class="key"><b>Words:</b> <span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><p>A green box is recorded. A grey box is not recorded yet.</p><p>The check misses some errors and sometimes marks a correct sound, mostly in names. It does not judge stress or intonation. The first check downloads 122 MB, so use Wi-Fi.</p><p>Recordings stay on this page only and disappear when it closes.</p><p id="voice"></p><p>Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></details>
+<details><summary>How it works</summary><p>Tap a word to hear it alone. Record a sentence, and each sound is compared with British English.</p><p class="key"><b>Words:</b> <span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><p>Tap a sentence's top line to open or close it. A green box is recorded. A grey box is not recorded yet.</p><p>The check misses some errors and sometimes marks a correct sound, mostly in names. It does not judge stress or intonation. The first check downloads 122 MB, so use Wi-Fi.</p><p>Recordings stay on this page only and disappear when it closes.</p><p id="voice"></p><p>Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></details>
 <div id="whole"></div><div id="list"></div><h2 id="ph2">My progress</h2><div class="box" id="hist"></div></main>
 <div id="rec" role="dialog" aria-modal="true" aria-label="Camera recorder" hidden><p id="ptxt"></p><video id="cam" autoplay playsinline muted></video>
 <div id="pbar"><p id="live" role="status"></p><button id="pm">▶ Model</button><button id="pgo">Start recording</button><button id="pnext">Next sentence</button><button id="px">Close</button></div></div>
@@ -98,7 +98,7 @@ const speak=t=>{hush();const b=brit();if(!b)return say("No British voice was fou
 const confetti=()=>{for(let i=0;i<40;i++){const b=el('i','bit');b.style.cssText=`left:${Math.random()*98}%;background:${['#f0604d','#ffc52e','#0b8a98','#2f9e86'][i%4]};animation-delay:${Math.random()*.7}s`;document.body.append(b);setTimeout(()=>b.remove(),3600)}};
 const progress=()=>{const n=items.filter(o=>o.url).length,k=items.length;$('prog').textContent=n===k&&k?'All '+k+' sentences recorded. Well done!':n+' of '+k+' sentences recorded';$('go2').hidden=noCam||!k;$('go2').textContent=!n?(k===1?'Practise this sentence':'Practise all '+k+' sentences'):n===k?'Practise again':'Continue: '+(k-n)+' left';$('bar').firstElementChild.style.width=(k?n/k*100:0)+'%';
   if(n===k&&k&&!cheer){cheer=true;confetti()}};
-const setRec=(o,blob)=>{o.blob=blob;o.rep.hidden=true;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.mine.hidden=o.both.hidden=o.chk.hidden=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded||have)check(o);else{o.rep.hidden=false;o.rep.textContent='Recorded. The first check downloads 122 MB, once. Use Wi-Fi.'}};
+const setRec=(o,blob)=>{o.blob=blob;score(o,'Recorded');o.rep.hidden=true;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.mine.hidden=o.both.hidden=o.chk.hidden=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded||have)check(o);else{o.rep.hidden=false;o.rep.textContent='Recorded. The first check downloads 122 MB, once. Use Wi-Fi.'}};
 // True when the sound model is already on this device, so checks can start by themselves.
 let have=false;try{caches.open('pronunciation-model-1').then(c=>c.keys()).then(k=>{have=k.length>0}).catch(()=>{})}catch{}
 let wk=null,loaded=false,job=0;const jobs=new Map();
@@ -130,7 +130,7 @@ const showHist=()=>{const h=hist(),b=$('hist'),days=Object.keys(h).filter(d=>/^\
 const place=o=>{const bs=[...o.t.querySelectorAll('button.w')];(o.notes||[]).forEach(n=>n.remove());if(!o.notes?.length)return;
   const top=bs.map(b=>b.offsetTop),at=o.notes.map(n=>{const k=+n.dataset.k;let j=k;while(j+1<bs.length&&Math.abs(top[j+1]-top[k])<8)j++;return j});
   o.notes.map((n,z)=>[n,at[z]]).reverse().forEach(([n,j])=>bs[j].after(n))};
-let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;items.forEach(place)}});
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;items.forEach(o=>o.a.classList.contains('shut')||place(o))}});
 let actx=null,src=null;const clip=(x,a,b)=>{hush();try{src?.stop()}catch{}actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume();
   const f=16000,u=x.slice(Math.floor(a*f),Math.ceil(b*f)),m=u.reduce((p,q)=>Math.max(p,Math.abs(q)),0)||1,n=Math.min(160,u.length>>2);for(let i=0;i<u.length;i++)u[i]*=.9/m*Math.min(1,i/n,(u.length-1-i)/n);
   const g=actx.createBuffer(1,u.length,f);g.copyToChannel(u,0);src=actx.createBufferSource();src.buffer=g;src.connect(actx.destination);src.start()};
@@ -139,7 +139,7 @@ const audioOf=async blob=>{const c=new (window.AudioContext||window.webkitAudioC
 const timing=x=>{const f=800,e=[];for(let i=0;i+f<=x.length;i+=f){let s=0;for(let k=0;k<f;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/f))}
   const q=[...e].sort((p,r)=>p-r),hi=q[Math.floor(q.length*.95)]||0,lim=Math.max(hi*.12,.002),on=e.map(v=>v>lim),a=on.indexOf(true),z=on.lastIndexOf(true);let best=0,c=0;for(let i=a;i<=z;i++){c=on[i]?0:c+1;best=Math.max(best,c)}
   return {loud:hi,secs:a<0?0:(z-a+1)*.05,pause:best*.05}};
-const check=async o=>{const blob=o.blob;let fin=false;o.chk.hidden=true;o.rep.hidden=false;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
+const check=async o=>{const blob=o.blob;let fin=false;o.chk.hidden=true;score(o,'Checking...');o.rep.hidden=false;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
   try{const x=await audioOf(blob),tm=timing(x);if(tm.loud<.004||tm.secs<.3){tell('The recording is too quiet to check. Move closer and record again.');return}
     if(x.length>16000*32){tell('This recording is too long to check in one go. Record it sentence by sentence.');return}
     const ws=o.p.split(/\s+/),id=++job,res=await new Promise((ok,no)=>{jobs.set(id,{ok,no,tell});worker().postMessage({id,audio:x,words:ws})}),ph=res.phones,spans=res.spans||{};
@@ -160,14 +160,14 @@ const check=async o=>{const blob=o.blob;let fin=false;o.chk.hidden=true;o.rep.hi
       const r=el('div','r'),me=el('button','me','▶ Mine'),mo=el('button','uk','▶ Model');me.setAttribute('aria-label','Play my recording of this word');mo.setAttribute('aria-label','Play the British model of this word');
       const sp=spans[k];if(sp){me.onclick=()=>clip(x,sp[0],sp[1]);n.dataset.a=sp[0].toFixed(2);n.dataset.b=sp[1].toFixed(2);r.append(me)}
       mo.onclick=()=>speak(ws[k].replace(/[^\p{L}\p{N}'’-]/gu,''));r.append(mo);n.append(r);n.dataset.k=k;return n};
-    o.rep.textContent='';fin=true;
+    o.rep.textContent='';fin=true;score(o,good<all*.55?'Record again':Math.round(good/all*100)+'%');
     if(good<all*.55)o.rep.append(el('b','','This did not match the text'),el('p','','Read the sentence exactly as shown, close to the phone, and record it again.'));
     else{if(o.logged!==blob){o.logged=blob;log(good,all,bad.map(x=>x[2].p))}const pc=Math.round(good/all*100);o.rep.append(el('b','',pc+'% of sounds correct'),el('p','',!bad.length&&!near.length&&!off.length?'No pronunciation problems found.':'Compare Mine and Model under each marked word.'));
       if(bs.length)o.notes=ws.map((_,k)=>note(k)).filter(Boolean);else{o.notes=[];ws.forEach((_,k)=>{const n=note(k);if(n)o.rep.append(n)})}
       place(o);
       const wpm=Math.round(ws.length/tm.secs*60);if(ws.length>=5)o.rep.append(el('p','s','Pace: '+wpm+' words a minute'+(wpm>215?', which is fast.':wpm<90?', which is slow.':'.')))}}
   catch(e){tell(e?.message==='short'?'The recording is too short for this text. Read the whole sentence.':/decode/i.test(e?.name+e?.message)?'This recording could not be read for checking.':'The pronunciation checker could not run. Check your connection and try again.');console.error(e)}
-  finally{if(o.blob===blob)o.chk.hidden=fin}};
+  finally{if(o.blob===blob){o.chk.hidden=fin;if(!fin)score(o,'Recorded')}}};
 const card=(p,words)=>{const o={p},a=o.a=el('article'),t=el('div','t');
   if(words)p.split(/\s+/).forEach(w=>{const b=el('button','w',w);b.onclick=()=>speak(w.replace(/[^\p{L}\p{N}'’-]/gu,''));t.append(b,' ')});else t.textContent='Whole text';
   a.insertAdjacentHTML('beforeend','<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>');
@@ -185,7 +185,8 @@ const bar=(state)=>{const i=items.indexOf(cur),last=cur===whole||i===items.lengt
   $('live').textContent=on?'Recording':saved?'Saved.':where+'Read it aloud when you are ready.'};
 const show=o=>{cur=o;$('ptxt').textContent=o.p;$('ptxt').style.fontSize=o===whole?'23px':'';$('ptxt').scrollTop=0;bar()};
 const off=()=>{st?.getTracks().forEach(t=>t.stop());st=null;$('cam').srcObject=null};
-const close=()=>{opening++;if(mr)mr.stop();off();$('rec').hidden=true;document.body.style.overflow='';hush();cur?.a.scrollIntoView({block:'start'})};
+const close=()=>{opening++;if(mr)mr.stop();off();$('rec').hidden=true;document.body.style.overflow='';hush();if(cur){items.forEach(o=>o!==cur&&fold(o,true));fold(cur,false);const a=cur.a;requestAnimationFrame(()=>a.scrollIntoView({block:'start'}))}};
+try{history.scrollRestoration='manual'}catch{}
 // The phone's Back button closes the recorder and stays in the app.
 const leave=()=>history.state?.rec?history.back():close();addEventListener('popstate',()=>{if(!$('rec').hidden)close()});
 const open=async o=>{hush();say('');show(o);if(!history.state?.rec)history.pushState({rec:1},'');$('rec').hidden=false;document.body.style.overflow='hidden';$('pgo').disabled=true;$('live').textContent='Opening the camera...';const me=++opening;
@@ -201,8 +202,11 @@ $('pm').onclick=()=>speak(cur.p);$('go2').onclick=()=>open(items.find(o=>!o.url)
 $('pnext').onclick=()=>{hush();const n=items[items.indexOf(cur)+1];if(n)show(n)};
 $('px').onclick=leave;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rec').hidden)leave()});
 $('all').onclick=()=>open(whole);$('gop').onclick=()=>$('ph2').scrollIntoView({behavior:'smooth'});
+// Notes sit under the line that holds their word, and lines can only be measured while the sentence is open.
+const fold=(o,shut)=>{if(!o?.hd)return;o.a.classList.toggle('shut',shut);o.hd.setAttribute('aria-expanded',!shut);if(!shut)place(o)};
+const score=(o,t)=>{if(o.sc)o.sc.textContent=t};
 const draw=()=>{hush();[...items,whole].forEach(o=>o?.url&&URL.revokeObjectURL(o.url));cheer=false;$('list').textContent=$('whole').textContent='';
-  items=split(text).map(p=>{const o=card(p,true);$('list').append(o.a);return o});items.forEach((o,i)=>o.a.prepend(el('p','num','Sentence '+(i+1)+' of '+items.length)));
+  items=split(text).map(p=>{const o=card(p,true);$('list').append(o.a);return o});items.forEach((o,i)=>{const d=o.hd=el('button','hd','Sentence '+(i+1)+' of '+items.length);o.sc=el('b');d.append(' ',o.sc,' ',el('span','pv',o.p));d.onclick=()=>fold(o,!o.a.classList.contains('shut'));o.a.prepend(d);fold(o,i>0)});
   whole=card(text.trim(),false);$('whole').append(whole.a);$('whole').hidden=!noCam;$('all').hidden=noCam;
   if(!items.length)say('Paste some text first.');progress()};
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
