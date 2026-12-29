@@ -193,14 +193,16 @@ const plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.r
 const shorten=(t,max)=>{let out='',n=0;for(const x of split(t)){const w=x.split(' ').length;if(n&&n+w>max)break;out+=(n?' ':'')+x;n+=w}return out};
 const WIKI=' (Wikipedia, CC BY-SA)';
 // Only freely licensed pictures: those kept on Wikimedia Commons.
-const free=t=>{const u=t?.source||'';return /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(u)?u:''};
+const free=t=>{const u=(t?.source||'').split('?')[0];return /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//.test(u)?u:''};
 const credit=u=>{const m=u.match(/\/commons\/(?:thumb\/)?\w\/\w\w\/([^\/?]+)/);return m?'https://commons.wikimedia.org/wiki/File:'+m[1]:''};
 const thumb=u=>{const no=()=>{const d=el('span','th','📰');d.setAttribute('aria-hidden','true');return d};if(!u)return no();const i=el('img','th');i.alt='';i.loading='lazy';i.onerror=()=>i.replaceWith(no());i.src=u;return i};
+// A story links to several articles. The picture comes from one that the headline names, so that it does not show somebody else.
+const picture=(t,ls)=>{const c=ls.map(l=>({u:free(l.thumbnail),at:t.indexOf((l.titles?.normalized||l.title||'?').replace(/_/g,' ').replace(/ \(.*\)$/,''))})).filter(x=>x.u),n=c.filter(x=>x.at>=0).sort((a,b)=>a.at-b.at);return (n[0]||c[0])?.u||''};
 const getNews=async()=>{let items=[];
   for(let d=0;d<3&&!items.length;d++){const t=new Date(Date.now()-d*864e5),p=[t.getUTCFullYear(),String(t.getUTCMonth()+1).padStart(2,'0'),String(t.getUTCDate()).padStart(2,'0')].join('/');
     try{items=(await json('https://en.wikipedia.org/api/rest_v1/feed/featured/'+p)).news||[]}catch{}}
   if(!items.length)throw Error('none');
-  return items.map(n=>({t:plain(n.story),l:(n.links||[])[0],pic:(n.links||[]).map(l=>free(l.thumbnail)).find(Boolean)||''})).filter(n=>n.t)};
+  return items.map(n=>{const t=plain(n.story),ls=n.links||[];return {t,l:ls[0],pic:picture(t,ls)}}).filter(n=>n.t)};
 const source=n=>n.l?.content_urls?[{title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page,pic:n.pic}]:[],full1=t=>/[.!?]$/.test(t)?t:t+'.';
 const useText=(text,sources)=>{$('txt').value=text;$('txt').oninput();draw();say('Your new text is ready below.');put('pp-src',JSON.stringify({text,sources}));showSrc(sources)};
 const showSrc=sources=>{$('src').textContent='';
