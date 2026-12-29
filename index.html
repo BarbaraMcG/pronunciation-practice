@@ -27,7 +27,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t button.w.ok{border-bottom:3px solid #2f9e86}.t button.w.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.w.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
 #hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
-#news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}
+#news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}.story.pic{display:flex;gap:12px;align-items:center}.story.pic span:last-child{flex:1;min-width:0}.th{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;object-position:50% 25%;background:var(--line);display:grid;place-items:center;font-size:26px}
 .note{display:block;margin:8px 0 14px;padding:12px 14px;border-radius:14px;border-left:0;background:light-dark(#ffe9e4,#43241f);font:16px/1.45 'Noto Sans',system-ui,sans-serif;color:var(--ink)}.note.soft{background:light-dark(#fff4d3,#40361a)}.note p{margin:2px 0}.note .r{margin-top:8px}.note mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.note.soft mark{background:#ffc52e;color:#17303f}.t{padding-right:0!important}.star{z-index:1}article{padding-top:52px}article .star{top:10px}
 .key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
@@ -35,7 +35,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .done .star{fill:var(--gold);stroke:#e09a00;animation:pop .5s}
 @keyframes pop{0%{transform:scale(.3) rotate(-70deg)}70%{transform:scale(1.3)}100%{transform:none}}
 article video{display:block;width:100%;max-width:260px;border-radius:14px;margin-top:12px;background:#000}
-.s{font-size:15px;color:var(--soft)}#src a{color:inherit;margin-right:12px;overflow-wrap:anywhere}
+.s{font-size:15px;color:var(--soft)}#src{display:grid;gap:10px;margin:14px 0}#src:empty{display:none}#src div{display:flex;gap:12px;align-items:center}#src .th{width:84px;height:84px}#src a{color:inherit;margin-right:12px;overflow-wrap:anywhere}
 #bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0604d,var(--gold));border-radius:8px;transition:width .5s}
 #rec{position:fixed;inset:0;z-index:9;background:#0c161c;color:#fff;display:flex;flex-direction:column}
 #rec video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
@@ -58,7 +58,7 @@ article video{display:block;width:100%;max-width:260px;border-radius:14px;margin
 <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M606 96q-10 14 0 30"/><path d="M588 86q-17 24 0 50"/><path d="M570 76q-24 34 0 70"/></g></svg></header>
 <main><h2>Choose a text</h2><div class="box">
 <label for="top">Topics, separated by commas</label><input id="top" type="text">
-<div class="r"><button id="mk">From my topics</button><button id="nw">Today's news</button></div><div id="news" hidden></div><p class="s" id="src"></p>
+<div class="r"><button id="mk">From my topics</button><button id="nw">Today's news</button></div><div id="news" hidden></div><div class="s" id="src"></div>
 <label for="txt">Or paste your own</label><textarea id="txt"></textarea>
 <div class="r"><button id="go" class="big">Split into sentences</button></div><p id="msg" role="status"></p></div>
 <h2>Listen, record, compare</h2><p id="prog"></p><div id="bar"><i></i></div>
@@ -192,21 +192,26 @@ const json=async u=>{const q=await fetch(u);if(!q.ok)throw Error(q.status);retur
 const plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\([^()]*pictured[^()]*\)/gi,'').replace(/\s+([,.;:])/g,'$1').replace(/\s+/g,' ').trim();
 const shorten=(t,max)=>{let out='',n=0;for(const x of split(t)){const w=x.split(' ').length;if(n&&n+w>max)break;out+=(n?' ':'')+x;n+=w}return out};
 const WIKI=' (Wikipedia, CC BY-SA)';
+// Only freely licensed pictures: those kept on Wikimedia Commons.
+const free=t=>{const u=t?.source||'';return /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(u)?u:''};
+const credit=u=>{const m=u.match(/\/commons\/(?:thumb\/)?\w\/\w\w\/([^\/?]+)/);return m?'https://commons.wikimedia.org/wiki/File:'+m[1]:''};
+const thumb=u=>{const no=()=>{const d=el('span','th','📰');d.setAttribute('aria-hidden','true');return d};if(!u)return no();const i=el('img','th');i.alt='';i.loading='lazy';i.onerror=()=>i.replaceWith(no());i.src=u;return i};
 const getNews=async()=>{let items=[];
   for(let d=0;d<3&&!items.length;d++){const t=new Date(Date.now()-d*864e5),p=[t.getUTCFullYear(),String(t.getUTCMonth()+1).padStart(2,'0'),String(t.getUTCDate()).padStart(2,'0')].join('/');
     try{items=(await json('https://en.wikipedia.org/api/rest_v1/feed/featured/'+p)).news||[]}catch{}}
   if(!items.length)throw Error('none');
-  return items.map(n=>({t:plain(n.story),l:(n.links||[])[0]})).filter(n=>n.t)};
-const source=n=>n.l?.content_urls?[{title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page}]:[],full1=t=>/[.!?]$/.test(t)?t:t+'.';
-const useText=(text,sources)=>{$('txt').value=text;$('txt').oninput();draw();say('Your new text is ready below.');$('src').textContent='';
-  sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const k=el('a','',u.title);k.href=u.url;k.target='_blank';k.rel='noopener';$('src').append(k)})};
+  return items.map(n=>({t:plain(n.story),l:(n.links||[])[0],pic:(n.links||[]).map(l=>free(l.thumbnail)).find(Boolean)||''})).filter(n=>n.t)};
+const source=n=>n.l?.content_urls?[{title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page,pic:n.pic}]:[],full1=t=>/[.!?]$/.test(t)?t:t+'.';
+const useText=(text,sources)=>{$('txt').value=text;$('txt').oninput();draw();say('Your new text is ready below.');put('pp-src',JSON.stringify({text,sources}));showSrc(sources)};
+const showSrc=sources=>{$('src').textContent='';
+  sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const r=el('div'),b=el('span'),k=(t,url)=>{const a=el('a','',t);a.href=url;a.target='_blank';a.rel='noopener';b.append(a)};r.append(thumb(u.pic),b);k(u.title,u.url);if(u.pic&&credit(u.pic))k('Picture credit',credit(u.pic));$('src').append(r)})};
 const showNews=ns=>{const b=$('news');b.textContent='';b.hidden=false;b.append(el('p','h','Choose a story'));
-  ns.forEach(n=>{const x=el('button','story',full1(n.t));x.onclick=()=>{const more=n.l?.extract?shorten(plain(n.l.extract),70):'';b.hidden=true;useText(full1(n.t)+(more?'\n'+more:''),source(n))};b.append(x)});
+  ns.forEach(n=>{const x=el('button','story pic');x.append(thumb(n.pic),el('span','',full1(n.t)));x.onclick=()=>{const more=n.l?.extract?shorten(plain(n.l.extract),70):'';b.hidden=true;useText(full1(n.t)+(more?'\n'+more:''),source(n))};b.append(x)});
   if(ns.length>1){const m=el('button','story mix','Mix: a sentence from each story');m.onclick=()=>{const p=shuffle(ns).slice(0,4);b.hidden=true;useText(p.map(n=>full1(n.t)).join('\n'),p.flatMap(source))};b.append(m)}
   say('')};
-const getTopic=async q=>{const d=await json('https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)+'&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=max');
+const getTopic=async q=>{const d=await json('https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)+'&prop=extracts%7Cinfo%7Cpageimages&piprop=thumbnail&pithumbsize=330&pilimit=max&inprop=url&exintro=1&explaintext=1&exlimit=max');
   const c=Object.values(d.query?.pages||{}).filter(p=>(p.extract||'').length>200).sort((a,b)=>a.index-b.index).slice(0,3);if(!c.length)throw Error('none');
-  const p=shuffle(c)[0];return {text:shorten(p.extract,90),sources:[{title:p.title+WIKI,url:p.fullurl}]}};
+  const p=shuffle(c)[0];return {text:shorten(p.extract,90),sources:[{title:p.title+WIKI,url:p.fullurl,pic:free(p.thumbnail)}]}};
 const fetchText=news=>{const bs=[$('mk'),$('nw')],done=()=>bs.forEach(b=>b.disabled=false),ts=$('top').value.split(',').map(x=>x.trim()).filter(Boolean);
   if(!news&&!ts.length)return say('Add a topic first.');
   bs.forEach(b=>b.disabled=true);$('src').textContent='';say(news?'Fetching the headlines...':'Fetching a text...');
@@ -216,5 +221,5 @@ const fetchText=news=>{const bs=[$('mk'),$('nw')],done=()=>bs.forEach(b=>b.disab
 $('mk').onclick=()=>fetchText(false);$('nw').onclick=()=>fetchText(true);
 $('go').onclick=()=>{say('');$('news').hidden=true;$('src').textContent='';draw()};
 $('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);$('slow').textContent='Slow voice: '+(slow?'on':'off')};
-draw();label();showHist();try{synth?.addEventListener?.('voiceschanged',label)}catch{}
+draw();label();showHist();try{const o=JSON.parse(get('pp-src','null'));if(o&&o.text===$('txt').value)showSrc(o.sources)}catch{}try{synth?.addEventListener?.('voiceschanged',label)}catch{}
 }</script></body></html>
