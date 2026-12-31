@@ -27,7 +27,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t button.w.ok{border-bottom:3px solid #2f9e86}.t button.w.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.w.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
 #hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
-#news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}.story small{display:block;color:var(--soft);font-size:14px;margin-bottom:2px}.story.pic{display:flex;gap:12px;align-items:center}.story.pic span:last-child{flex:1;min-width:0}.th{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;object-position:50% 25%;background:var(--line);display:grid;place-items:center;font-size:26px}
+#news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}#news h3{margin:16px 0 0;font-size:19px}.story small{display:block;color:var(--soft);font-size:14px;margin-bottom:2px}.story.pic{display:flex;gap:12px;align-items:center}.story.pic span:last-child{flex:1;min-width:0}.th{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;object-position:50% 25%;background:var(--line);display:grid;place-items:center;font-size:26px}
 .note{display:block;margin:8px 0 14px;padding:12px 14px;border-radius:14px;border-left:0;background:light-dark(#ffe9e4,#43241f);font:16px/1.45 'Noto Sans',system-ui,sans-serif;color:var(--ink)}.note.soft{background:light-dark(#fff4d3,#40361a)}.note p{margin:2px 0}.note .r{margin-top:8px}.note mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.note.soft mark{background:#ffc52e;color:#17303f}.t{padding-right:0!important}.star{z-index:1}article{padding-top:52px}article .star{top:10px}
 .key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
@@ -227,18 +227,33 @@ const oldNews=async()=>{let items=[];
     try{items=(await json('https://en.wikipedia.org/api/rest_v1/feed/featured/'+p)).news||[]}catch{}}
   if(!items.length)throw Error('none');
   return items.map(n=>{const t=plain(n.story),ls=n.links||[];return {t,l:ls[0],pic:picture(t,ls)}}).filter(n=>n.t)};
-// The stories of the day, from Wikipedia's daily news page. Earlier days fill the list when today has only a few.
-const API='https://en.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=';
-const dayNews=async back=>{const d=new Date(Date.now()-back*864e5),mon=d.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'}),page='Portal:Current_events/'+[d.getUTCFullYear(),mon,d.getUTCDate()].join('_');
-  const r=await json(API+'parse&prop=text&page='+encodeURIComponent(page)),x=new DOMParser().parseFromString(r.parse?.text||'','text/html'),c=x.querySelector('.current-events-content'),out=[];if(!c)return out;
-  const when=back===0?'Today':back===1?'Yesterday':d.getUTCDate()+' '+mon,wiki=e=>[...e.querySelectorAll('a[href^="/wiki/"]')].filter(a=>a.title&&!a.title.includes(':')).map(a=>({title:a.title,name:a.textContent.trim()}));
-  c.querySelectorAll('li').forEach(li=>{if(li.querySelector('ul'))return;let u=li.closest('ul');while(u.parentElement.closest('ul'))u=u.parentElement.closest('ul');
-    const paper=li.querySelector('a.external'),e=li.cloneNode(true);e.querySelectorAll('a.external,sup,style').forEach(a=>a.remove());const t=plain(e.innerHTML),up=li.parentElement.closest('li'),topic=up&&wiki(up)[0],ls=wiki(e);
-    if(t.split(' ').length>5)out.push({t,when,cat:u.previousElementSibling?.textContent.trim()||'',ls,bg:topic?.title||ls[0]?.title,paper:paper&&{title:paper.textContent.replace(/[()]/g,'').trim(),url:paper.href.replace(/^http:/,'https:')},page:{title:'News of '+d.getUTCDate()+' '+mon+WIKI,url:'https://en.wikipedia.org/wiki/'+page}})});
-  return out};
+// The news comes from Wikipedia's daily news pages, and from its pages of the year's events in the UK and in Italy.
+const API='https://en.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=',DAY=864e5;
+const month=d=>d.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'}),day0=()=>Math.floor(Date.now()/DAY)*DAY,when=d=>{const b=Math.round((day0()-d)/DAY);return b<=0?'Today':b===1?'Yesterday':d.getUTCDate()+' '+month(d)};
+const doc=t=>new DOMParser().parseFromString(t||'','text/html'),wiki=e=>[...e.querySelectorAll('a[href^="/wiki/"]')].filter(a=>a.title&&!a.title.includes(':')).map(a=>({title:a.title,name:a.textContent.trim()}));
+const item=(li,d,more)=>{const paper=li.querySelector('a.external'),e=li.cloneNode(true);e.querySelectorAll('a.external,sup,style').forEach(a=>a.remove());const t=plain(e.innerHTML).replace(/^\d{1,2} [A-Z][a-z]+\s*[–:-]\s*/,''),ls=wiki(e);
+  return t.split(' ').length>5?{t,d:+d,when:when(d),ls,bg:(ls.find(l=>/^\p{Lu}/u.test(l.name))||ls[0])?.title,paper:paper&&{title:paper.textContent.replace(/[()]/g,'').trim(),url:paper.href.replace(/^http:/,'https:')},...more(li)}:null};
+const leaves=e=>[...e.querySelectorAll('li')].filter(l=>!l.querySelector('ul'));
+const daily=async()=>{let q='';for(let b=0;b<14;b++){const d=new Date(day0()-b*DAY);q+='{{Portal:Current events/'+d.getUTCFullYear()+' '+month(d)+' '+d.getUTCDate()+'}}\n'}
+  const x=doc((await json(API+'parse&prop=text&contentmodel=wikitext&disablelimitreport=1&text='+encodeURIComponent(q))).parse.text);
+  return [...x.querySelectorAll('.current-events-main')].flatMap(m=>{const [y,mo,n]=m.id.split('_'),d=new Date(mo+' '+n+', '+y+' UTC');if(isNaN(d))return [];
+    return leaves(m.querySelector('.current-events-content')||m).map(li=>item(li,d,()=>{let u=li.closest('ul');while(u.parentElement.closest('ul'))u=u.parentElement.closest('ul');const up=li.parentElement.closest('li'),topic=up&&wiki(up)[0];
+      return {cat:u.previousElementSibling?.textContent.trim()||'',...(topic?{bg:topic.title}:{}),page:{title:'News of '+n+' '+mo+WIKI,url:'https://en.wikipedia.org/wiki/Portal:Current_events/'+m.id}}})).filter(Boolean)})};
+// Dated events of this month in one country, and of last month in the first two weeks.
+const yearly=async place=>{const now=new Date(day0()),ms=[now];if(now.getUTCDate()<15)ms.push(new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),0)));
+  return (await Promise.all(ms.map(async m=>{try{const name=m.getUTCFullYear()+' in '+place,p=API+'parse&redirects=1&page='+encodeURIComponent(name),s=(await json(p+'&prop=sections')).parse.sections.find(s=>s.line===month(m));if(!s)return [];
+    const x=doc((await json(p+'&prop=text&section='+s.index)).parse.text),re=new RegExp('^(\\d{1,2}) '+month(m)+'\\b');
+    return [...x.querySelectorAll('li')].filter(l=>!l.parentElement.closest('li')&&re.test(l.textContent.trim())).flatMap(l=>{const d=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth(),+l.textContent.trim().match(re)[1])),k=leaves(l);
+      return (k.length?k:[l]).map(li=>item(li,d,()=>({cat:'',page:{title:name+WIKI,url:page(name)}})))}).filter(Boolean)}catch{return []}}))).flat()};
+const UKRE=/\b(UK|United Kingdom|Britain|British(?! Columbia)|England|Scotland|Scottish|Wales|Welsh|Northern Ireland|London)\b/,ITRE=/\b(Italy|Italians?|Rome|Milan|Naples|Venice|Turin|Florence|Sicily|Sardinia|Lampedusa|Meloni)\b/;
+// The newest stories of one place. A story told on both pages is shown once.
+const newest=(ns,max,days)=>{const out=[];ns.filter(n=>n.d>=day0()-days*DAY&&n.d<=day0()).sort((a,b)=>b.d-a.d).forEach(n=>{if(out.length<max&&!out.some(o=>Math.abs(o.d-n.d)<=2*DAY&&n.ls.some(l=>!/^(Italy|United Kingdom|England|London|Rome|Milan)$/.test(l.title)&&(o.bg===l.title||o.ls.some(k=>k.title===l.title)))))out.push(n)});return out};
 // At most two stories of each kind, one for wars and disasters, and one of every kind first, so that the list is varied.
 const vary=(ns,max)=>{const k={};ns.forEach(n=>(k[n.cat]=k[n.cat]||[]).push(n));const g=Object.values(k);return [0,1].flatMap(i=>g.map(x=>i&&/conflict|disaster/i.test(x[0].cat)?null:x[i]).filter(Boolean)).slice(0,max)};
-const getNews=async()=>{let ns=[];for(let b=0;b<4&&ns.length<8;b++){try{ns.push(...vary(await dayNews(b),8-ns.length))}catch{}}
+const getNews=async()=>{const none=()=>[],[w,uk,it]=await Promise.all([daily().catch(none),yearly('the United Kingdom'),yearly('Italy')]),isUK=n=>UKRE.test(n.t.replace(/New England/g,'')),isIT=n=>ITRE.test(n.t);
+  const put=(g,a)=>a.map(n=>({...n,g})),world=[],rest=w.filter(n=>!isUK(n)&&!isIT(n));
+  for(let b=0;b<4&&world.length<5;b++)world.push(...vary(rest.filter(n=>n.d===day0()-b*DAY),5-world.length));
+  const ns=[...put('UK',newest([...uk,...w.filter(isUK)],3,7)),...put('Italy',newest([...it,...w.filter(isIT)],3,14)),...put('World',world)];
   if(!ns.length)return oldNews();
   // Only pictures of what the headline names: a person, a place, an organisation.
   const named=n=>n.ls.filter(l=>/^\p{Lu}/u.test(l.name)),ts=[...new Set(ns.flatMap(n=>named(n).map(l=>l.title)))].slice(0,50);
@@ -256,8 +271,8 @@ const showSrc=sources=>{$('src').textContent=$('cred').textContent='';
   sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const r=el('div'),c=el('p'),k=(t,url)=>{const a=el('a','',t);a.href=url;a.target='_blank';a.rel='noopener';c.append(a,' ')};if(!u.min)r.append(thumb(u.pic),el('b','',u.title.replace(WIKI,'')));if(!u.min)$('src').append(r);k(u.title,u.url);if(u.pic&&credit(u.pic))k('Picture credit',credit(u.pic));$('cred').append(c)});
   if($('cred').firstChild)$('cred').prepend(el('b','','Sources'))};
 const showNews=ns=>{const b=$('news');b.textContent='';panel('news');b.append(el('p','h','Choose a story'));
-  ns.forEach(n=>{const x=el('button','story pic');const w=el('span');if(n.when)w.append(el('small','',n.when+(n.cat?' · '+n.cat:'')));w.append(full1(n.t));x.append(thumb(n.pic),w);x.onclick=()=>busy('Fetching the story...',background(n).then(e=>{const more=shorten(bare(e),70);useText(full1(n.t)+(more?'\n'+more:''),source(n,!!more))}),'The story could not be fetched. Try another one.');b.append(x)});
-  if(ns.length>1){const m=el('button','story mix','Mix: a sentence from each story');m.onclick=()=>{const p=shuffle(ns).slice(0,4);useText(p.map(n=>full1(n.t)).join('\n'),p.flatMap(n=>source(n)).filter((u,i,a)=>a.findIndex(v=>v.url===u.url)===i))};b.append(m)}
+  let g='';ns.forEach(n=>{if(n.g&&n.g!==g){g=n.g;b.append(el('h3','',g))}const x=el('button','story pic');const w=el('span');if(n.when)w.append(el('small','',n.when+(n.cat?' · '+n.cat:'')));w.append(full1(n.t));x.append(thumb(n.pic),w);x.onclick=()=>busy('Fetching the story...',background(n).then(e=>{const more=shorten(bare(e),70);useText(full1(n.t)+(more?'\n'+more:''),source(n,!!more))}),'The story could not be fetched. Try another one.');b.append(x)});
+  if(ns.length>1){const m=el('button','story mix','Mix: a sentence from each story');m.onclick=()=>{const by=['UK','Italy','World'].map(g=>shuffle(ns.filter(n=>n.g===g))),p=ns[0].g?[by[0][0],by[1][0],...by[2].slice(0,2)].filter(Boolean):shuffle(ns).slice(0,4);useText(p.map(n=>full1(n.t)).join('\n'),p.flatMap(n=>source(n)).filter((u,i,a)=>a.findIndex(v=>v.url===u.url)===i))};b.append(m)}
   say('')};
 const getTopic=async q=>{const d=await json('https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)+'&prop=extracts%7Cinfo%7Cpageimages&piprop=thumbnail&pithumbsize=330&pilimit=max&inprop=url&exintro=1&explaintext=1&exlimit=max');
   const c=Object.values(d.query?.pages||{}).filter(p=>(p.extract||'').length>200&&!/^(List|Lists|Index|Outline|Glossary) of /.test(p.title)).sort((a,b)=>a.index-b.index).slice(0,3);if(!c.length)throw Error('none');
