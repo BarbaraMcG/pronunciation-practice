@@ -26,7 +26,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t{font-size:22px;font-weight:600;line-height:1.5;padding-right:44px}.t button.w{all:unset;cursor:pointer;border-bottom:3px dotted var(--line);margin-right:.3em;line-height:1.25}.t button.w:focus-visible{outline:3px solid var(--gold)}
 .t button.w.ok{border-bottom:3px solid #2f9e86}.t button.w.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.w.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
-#hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+#hist .d{display:grid;grid-template-columns:86px minmax(0,1fr) 74px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
 #news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}#news h3{margin:16px 0 0;font-size:19px}.story small{display:block;color:var(--soft);font-size:14px;margin-bottom:2px}.story.pic{display:flex;gap:12px;align-items:center}.story.pic span:last-child{flex:1;min-width:0}.th{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;object-position:50% 25%;background:var(--line);display:grid;place-items:center;font-size:26px}
 .note{display:block;margin:8px 0 14px;padding:12px 14px;border-radius:14px;border-left:0;background:light-dark(#ffe9e4,#43241f);font:16px/1.45 'Noto Sans',system-ui,sans-serif;color:var(--ink)}.note.soft{background:light-dark(#fff4d3,#40361a)}.note p{margin:2px 0}.note .r{margin-top:8px}.note mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.note.soft mark{background:#ffc52e;color:#17303f}.t{padding-right:0!important}.star{z-index:1}article{padding-top:52px}article .star{top:10px}
 .key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
@@ -53,6 +53,10 @@ article{scroll-margin-top:12px}#list article{padding-top:6px}.hd{all:unset;box-s
 .rep{margin:0 0 12px}.rep p{margin:2px 0}#go2{width:100%;justify-content:center;margin-top:14px;font-size:18px;min-height:54px}
 details{margin-top:14px;color:var(--soft);font-size:15px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--ink)}summary::before{content:'?';display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid;margin-right:8px;font-size:14px;flex:none}
 #pbar .main{background:var(--gold);border-color:var(--gold)}
+html{overflow-anchor:none}
+#hist .ax{margin:-2px 0 4px;font-size:13px;color:var(--soft)}#hist .ax div:nth-child(2){display:flex;justify-content:space-between}
+#hist h3{font-size:19px;margin:22px 0 4px}.snd{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}.snd>p{margin:0 0 6px}.snd .ip{font-size:20px;font-weight:700}.snd .r{gap:8px;margin-top:6px}.snd .row{display:flex;align-items:center;gap:8px;margin-top:6px}.snd .row b{flex:1;min-width:0;overflow-wrap:anywhere}.snd .row button{padding:6px 12px;min-height:44px}.snd h4{margin:12px 0 0;font-size:15px;color:var(--soft);font-weight:600}
+#sum{scroll-margin-top:12px;margin:18px 0 0;padding:12px 14px;border-radius:12px;background:light-dark(#e3f1ea,#20453f);color:var(--ink);min-height:74px;box-sizing:border-box}
 </style></head><body>
 <header><h1>Pronunciation practice</h1>
 <svg id="art" viewBox="0 0 800 210" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -72,8 +76,8 @@ details{margin-top:14px;color:var(--soft);font-size:15px}summary{cursor:pointer;
 <h2 id="ph1">Practise</h2><div class="s" id="src"></div><p id="prog"></p><div id="bar"><i></i></div>
 <button id="go2" class="big">Practise</button>
 <div class="r opt"><button id="slow" aria-pressed="false">Slow voice</button><button id="gop">Progress</button><button id="all" aria-label="Record the whole text">Whole text</button></div>
-<details><summary>How it works</summary><p>Tap a word to hear it alone. Record a sentence, and each sound is compared with British English.</p><p class="key"><b>Words:</b> <span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><p>Tap a sentence's top line to open or close it. A green box is recorded. A grey box is not recorded yet.</p><p>The check misses some errors and sometimes marks a correct sound, mostly in names. It does not judge stress or intonation. The first check downloads 122 MB, so use Wi-Fi.</p><p>Recordings stay on this page only and disappear when it closes.</p><p id="voice"></p><p>Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></details>
-<div id="whole"></div><div id="list"></div><h2 id="ph2">My progress</h2><div class="box" id="hist"></div><div class="s" id="cred"></div></main>
+<details><summary>How it works</summary><p>Tap a word to hear it alone. Record a sentence, and each sound is compared with British English.</p><p class="key"><b>Words:</b> <span class="ok">Green</span> all sounds correct <span class="am">Yellow</span> nearly right <span class="no">Red</span> needs correction</p><p>Tap a sentence's top line to open or close it. A green box is recorded. A grey box is not recorded yet.</p><p>The check misses some errors and sometimes marks a correct sound, mostly in names. It does not judge stress or intonation. The first check downloads 122 MB, so use Wi-Fi.</p><p>Recordings stay on this page only and disappear when it closes. Short clips of the words you got wrong are kept on this device for practice.</p><p id="voice"></p><p>Sound model: HuBERT phoneme model by Peacockery and ron-jo (Apache 2.0). British phonemes: eSpeak NG.</p></details>
+<div id="whole"></div><p id="sum" role="status" hidden></p><div id="list"></div><h2 id="ph2">My progress</h2><div class="box" id="hist"></div><div class="s" id="cred"></div></main>
 <div id="rec" role="dialog" aria-modal="true" aria-label="Camera recorder" hidden><p id="ptxt"></p><video id="cam" autoplay playsinline muted></video>
 <div id="pbar"><p id="live" role="status"></p><button id="pm">▶ Model</button><button id="pgo">Start recording</button><button id="pnext">Next sentence</button><button id="px">Close</button></div></div>
 <script>{
@@ -98,11 +102,11 @@ const speak=t=>{hush();const b=brit();if(!b)return say("No British voice was fou
 const confetti=()=>{for(let i=0;i<40;i++){const b=el('i','bit');b.style.cssText=`left:${Math.random()*98}%;background:${['#f0604d','#ffc52e','#0b8a98','#2f9e86'][i%4]};animation-delay:${Math.random()*.7}s`;document.body.append(b);setTimeout(()=>b.remove(),3600)}};
 const progress=()=>{const n=items.filter(o=>o.url).length,k=items.length;$('prog').textContent=n===k&&k?'All '+k+' sentences recorded. Well done!':n+' of '+k+' sentences recorded';$('go2').hidden=noCam||!k;$('go2').textContent=!n?(k===1?'Practise this sentence':'Practise all '+k+' sentences'):n===k?'Practise again':'Continue: '+(k-n)+' left';$('bar').firstElementChild.style.width=(k?n/k*100:0)+'%';
   if(n===k&&k&&!cheer){cheer=true;confetti()}};
-const setRec=(o,blob)=>{o.blob=blob;score(o,'Recorded');o.rep.hidden=true;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.mine.hidden=o.both.hidden=o.chk.hidden=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded||have)check(o);else{o.rep.hidden=false;o.rep.textContent='Recorded. The first check downloads 122 MB, once. Use Wi-Fi.'}};
+const setRec=(o,blob)=>{o.blob=blob;o.res=null;took.add(o);score(o,'Recorded');o.rep.hidden=true;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');if(o.url)URL.revokeObjectURL(o.url);o.url=URL.createObjectURL(blob);o.v.src=o.url;o.mine.hidden=o.both.hidden=o.chk.hidden=false;o.a.classList.add('done');o.rb.textContent='Record again';progress();if(loaded||have)check(o);else{o.rep.hidden=false;o.rep.textContent='Recorded. The first check downloads 122 MB, once. Use Wi-Fi.'}};
 // True when the sound model is already on this device, so checks can start by themselves.
 let have=false;try{caches.open('pronunciation-model-1').then(c=>c.keys()).then(k=>{have=k.length>0}).catch(()=>{})}catch{}
 let wk=null,loaded=false,job=0;const jobs=new Map();
-const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=9',{type:'module'});
+const worker=()=>{if(wk)return wk;wk=new Worker('worker.js?v=10',{type:'module'});
   const fail=m=>{jobs.forEach(j=>j.no(Error(m)));jobs.clear()};
   wk.onerror=()=>{fail('worker');wk=null};
   wk.onmessage=({data:d})=>{if(d.type==='progress')jobs.forEach(j=>j.tell('Downloading the pronunciation checker: '+Math.round(d.part*100)+'% of 122 MB. This happens once.'))
@@ -116,16 +120,83 @@ const TIP={'ɛ':'Keep it short, with the mouth half open.','eɪ':'Glide from "e"
 const KEY='pp-progress',hist=()=>{try{const h=JSON.parse(localStorage.getItem(KEY)||'{}');return h&&typeof h==='object'?h:{}}catch{return {}}};
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const log=(good,all,errs)=>{const h=hist(),t=h[today()]??={g:0,n:0,c:0,e:{}};t.g+=good;t.n+=all;t.c++;errs.forEach(p=>t.e[p]=(t.e[p]||0)+1);put(KEY,JSON.stringify(h));showHist()};
-const showHist=()=>{const h=hist(),b=$('hist'),days=Object.keys(h).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&h[d].n>0).sort();b.textContent='';
-  if(!days.length){b.append(el('p','','No results yet. Each pronunciation check you do is added here.'));return}
-  const pct=d=>h[d].g/h[d].n*100;
-  days.slice(-14).reverse().forEach(d=>{const i=days.indexOf(d),row=el('div','d'),bar=el('div','b'),f=el('i'),v=el('div','v',pct(d).toFixed(0)+'%'),df=i?Math.round(pct(d))-Math.round(pct(days[i-1])):null;
-    f.style.width=pct(d)+'%';bar.append(f);const [y,m,q]=d.split('-').map(Number),n=el('div','',d===today()?'Today':new Date(y,m-1,q).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}));n.append(el('small','',h[d].c+(h[d].c===1?' sentence':' sentences')));
-    if(df!==null){const c=el('small',df>0?'up':'',df>0?'up '+df:df<0?'down '+-df:'no change');v.append(c)}row.append(n,bar,v);b.append(row)});
+// For each sound: what it is like, words that hold it, and a sentence to practise it.
+const SOUND=Object.fromEntries(`θ|"th" in "think"|think, bath, author, month|Three thin authors thought about the theatre.
+ð|"th" in "this"|this, mother, breathe, together|My mother and father gathered there together.
+iː|"ee" in "sheep"|sheep, leave, team, evening|We need to meet the team each evening.
+ɪ|"i" in "ship"|ship, sister, quick, listen|This big ship is quick in the river.
+i|"y" in "happy"|happy, city, study, lucky|Every happy family likes a pretty city.
+a|"a" in "cat"|cat, hand, matter, happen|The man had a black hat in his hand.
+ʌ|"u" in "cup"|cup, money, enough, country|My brother loves lunch with some butter.
+ə|"a" in "about"|today, forward, pilot, banana|The pilot was about to go forward again.
+ɐ|"a" in "about"|about, again, ago, around|Look around again about an hour ago.
+ɒ|"o" in "hot"|hot, watch, quality, opposite|The doctor lost a lot of old clocks.
+ɔː|"aw" in "thought"|thought, law, water, important|All four daughters walked to the hall.
+ʊ|"u" in "put"|put, good, could, woman|The woman took a good look at the book.
+uː|"oo" in "food"|food, move, student, soon|Two students soon moved to a new school.
+ɜː|"ir" in "bird"|bird, work, early, research|Her first research work was thirty words.
+eɪ|"ay" in "day"|day, late, change, station|They may take the same train today.
+aɪ|"i" in "time"|time, light, decide, arrive|I might drive home at nine tonight.
+ɔɪ|"oy" in "boy"|boy, voice, enjoy, choice|The boys enjoyed the choice of toys.
+aʊ|"ow" in "now"|now, house, about, down|Our house is down in the town now.
+əʊ|"o" in "go"|go, home, know, open|Nobody knows the old road home.
+ɛ|"e" in "bed"|bed, many, friend, said|Ten friends said the best men went ahead.
+ɑː|"a" in "father"|father, large, heart, start|My father can't park the car in the dark.
+eə|"air" in "hair"|hair, where, care, their|Where did their parents wear that pair?
+ʊə|"u" in "tourist"|tourist, during, Europe, secure|The tourists were curious about rural Europe.
+p|"p" in "pen"|pen, paper, happy, stop|Peter put the paper on top of the pile.
+b|"b" in "book"|book, baby, about, job|Bob bought a big blue book about birds.
+t|"t" in "time"|time, better, water, late|It takes ten minutes to get to town.
+d|"d" in "day"|day, under, ready, food|David decided to add a dozen good ideas.
+k|"k" in "keep"|keep, school, second, work|Kate can keep a cake in the kitchen.
+ɡ|"g" in "go"|go, again, bigger, dog|The girl gave a big gift to the dog.
+f|"f" in "food"|food, coffee, enough, half|Four friends left the office for coffee.
+v|"v" in "very"|very, over, seven, leave|I have never lived in a village over a river.
+s|"s" in "say"|say, listen, lesson, place|Six students sat outside the science class.
+z|"z" in "zoo"|zoo, easy, music, always|These roses are always easy to choose.
+ʃ|"sh" in "she"|she, nation, special, finish|She should finish the special English show.
+ʒ|"s" in "measure"|measure, usual, vision, decision|The usual decision was to measure pleasure.
+h|"h" in "house"|house, behind, how, perhaps|He had to help her behind the house.
+tʃ|"ch" in "chair"|chair, teacher, nature, watch|The teacher chose a cheap chair to watch.
+dʒ|"j" in "job"|job, age, bridge, major|The judge enjoyed a large job in June.
+m|"m" in "make"|make, summer, number, time|My mother made more jam for summer.
+n|"n" in "now"|now, dinner, only, ten|Nine men know the new inn in London.
+ŋ|"ng" in "sing"|sing, long, meaning, singer|The young singer is bringing a long song.
+l|"l" in "late"|late, yellow, people, feel|Little Lily will always tell a tall tale.
+ɹ|"r" in "red"|red, around, very, bring|Rory drove around the red river road.
+j|"y" in "yes"|yes, music, year, university|You used a yellow uniform last year.
+w|"w" in "wet"|wet, away, quick, language|We went away with one wet winter week.`.split('\n').map(r=>{const [p,like,w,line]=r.split('|');return [p,{like,words:w.split(', '),line}]}));
+// Short clips of the words with errors, kept in this browser only: {id: word, word, ps: sounds, t: time, pcm: 16 kHz sound}
+const DB=()=>new Promise((ok,no)=>{const r=indexedDB.open('pp-words',1);r.onupgradeneeded=()=>r.result.createObjectStore('w',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const inDB=async f=>{const d=await DB();try{return await new Promise((ok,no)=>{const t=d.transaction('w','readwrite'),q=f(t.objectStore('w'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+const bareWord=w=>w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'');
+const keepWords=async(x,ws,bad,near,off,spans)=>{try{const lost=new Set(off.map(z=>z[1])),soft=new Set(near.map(z=>z[3])),wrong={},right=new Set();
+    ws.forEach((w,i)=>{const name=bareWord(w),id=name.toLowerCase(),ps=[...new Set(bad.filter(z=>z[3]===i).map(z=>z[2].p))],sp=spans[i];if(!name||lost.has(i))return;
+      if(ps.length&&sp){const u=x.slice(Math.floor(sp[0]*16000),Math.ceil(sp[1]*16000)),pcm=new Int16Array(u.length);for(let k=0;k<u.length;k++)pcm[k]=Math.max(-1,Math.min(1,u[k]))*32767;wrong[id]={id,word:name,ps,t:Date.now(),pcm}}
+      else if(!ps.length&&!soft.has(i))right.add(id)});
+    const old=await inDB(s=>s.getAll()),extra=old.filter(o=>!wrong[o.id]).sort((a,b)=>b.t-a.t).slice(Math.max(0,80-Object.keys(wrong).length));
+    await inDB(s=>{right.forEach(id=>wrong[id]||s.delete(id));extra.forEach(o=>s.delete(o.id));Object.values(wrong).forEach(o=>s.put(o))})}catch(e){console.warn(e)}showHist()};
+let hv=0;
+const sounds=(b,top,mine)=>{b.textContent='';if(!top.length)return;b.append(el('h3','','Sounds to practise'));
+  top.forEach(([p,c])=>{const S=SOUND[p],d=el('div','snd'),h=el('p');h.append(el('span','ip','/'+p+'/'),(S?' '+S.like:'')+': '+c+(c===1?' error':' errors'));d.append(h);if(TIP[p])d.append(el('p','s',TIP[p]));
+    const own=mine.filter(o=>o.ps.includes(p)).sort((x,y)=>y.t-x.t).slice(0,4);
+    if(own.length){d.append(el('h4','','Words you got wrong'));own.forEach(o=>{const r=el('div','row'),me=el('button','me','▶ Mine'),mo=el('button','uk','▶ Model');me.setAttribute('aria-label','Play my recording of '+o.word);mo.setAttribute('aria-label','Play the model of '+o.word);
+      me.onclick=()=>clip(Float32Array.from(o.pcm,v=>v/32768),0,o.pcm.length/16000);mo.onclick=()=>speak(o.word);r.append(el('b','',o.word),me,mo);d.append(r)})}
+    if(S){const more=S.words.filter(w=>!own.some(o=>o.id===w)).slice(0,own.length?3:4),r=el('div','r');d.append(el('h4','','More words: tap to hear the model'));more.forEach(w=>{const x=el('button','chip','▶ '+w);x.onclick=()=>speak(w);r.append(x)});d.append(r);
+      const go=el('button','big','Practise this sound'),q=el('div','r');go.onclick=()=>{const w=[...own.map(o=>o.word),...more].slice(0,6);showSrc([]);setText(S.line+'\n'+w[0][0].toUpperCase()+w.join(', ').slice(1)+'.')};q.append(go);d.append(q)}
+    b.append(d)})};
+const showHist=()=>{const h=hist(),b=$('hist'),days=Object.keys(h).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&h[d].n>0).sort(),me=++hv;
+  if(!days.length){b.textContent='';b.append(el('p','','No results yet. Each pronunciation check you do is added here.'));return}
+  const pct=d=>h[d].g/h[d].n*100,list=days.slice(-14).reverse(),low=Math.max(0,Math.min(95,Math.floor((Math.min(...list.map(pct))-1)/5)*5)),box=el('div'),snd=el('div');
+  const ax=el('div','d ax'),mid=el('div');[low,100].forEach(v=>mid.append(el('span','',v+'%')));ax.append(el('div'),mid,el('div'));box.append(ax);
+  list.forEach(d=>{const i=days.indexOf(d),row=el('div','d'),bar=el('div','b'),f=el('i'),v=el('div','v',pct(d).toFixed(0)+'%'),df=i?Math.round(pct(d))-Math.round(pct(days[i-1])):null;
+    f.style.width=(pct(d)-low)/(100-low)*100+'%';bar.append(f);const [y,m,q]=d.split('-').map(Number),n=el('div','',d===today()?'Today':new Date(y,m-1,q).toLocaleDateString('en-GB',{day:'numeric',month:'short'}));n.append(el('small','',h[d].c+(h[d].c===1?' sentence':' sentences')));
+    if(df!==null){const c=el('small',df>0?'up':'',df>0?'up '+df:df<0?'down '+-df:'no change');v.append(c)}row.append(n,bar,v);box.append(row)});
+  box.append(el('p','s','Percentage of sounds correct each day.'+(low?' The bars start at '+low+'%, so that small changes show.':'')));
   const e={};days.slice(-7).forEach(d=>Object.entries(h[d].e||{}).forEach(([p,c])=>e[p]=(e[p]||0)+c));const top=Object.entries(e).sort((x,y)=>y[1]-x[1]).slice(0,3);
-  if(top.length)b.append(el('p','','Sounds to practise: '+top.map(([p,c])=>'/'+p+'/ ('+c+(c===1?' error)':' errors)')).join(', ')));
-  b.append(el('p','s','Percentage of sounds correct each day. Saved in this browser only: clearing browser data deletes it.'));
-  const x=el('button','','Clear my progress');x.onclick=()=>{if(x.dataset.s){try{localStorage.removeItem(KEY)}catch{}showHist()}else{x.dataset.s=1;x.textContent='Tap again to delete everything'}};b.append(x)};
+  const x=el('button','','Clear my progress'),foot=el('div','r');x.onclick=()=>{if(x.dataset.s){try{localStorage.removeItem(KEY)}catch{}inDB(s=>s.clear()).catch(()=>{});showHist()}else{x.dataset.s=1;x.textContent='Tap again to delete everything'}};foot.append(x);
+  // The old view stays until the words are read, so the page does not flicker.
+  inDB(s=>s.getAll()).catch(()=>[]).then(w=>{if(me!==hv)return;sounds(snd,top,w||[]);b.textContent='';b.append(box,snd,el('p','s','Your results and short clips of the words you got wrong are saved in this browser only. Clearing browser data deletes them.'),foot)})};
 // Puts each note under the line of text that holds its word.
 const place=o=>{const bs=[...o.t.querySelectorAll('button.w')];(o.notes||[]).forEach(n=>n.remove());if(!o.notes?.length)return;
   const top=bs.map(b=>b.offsetTop),at=o.notes.map(n=>{const k=+n.dataset.k;let j=k;while(j+1<bs.length&&Math.abs(top[j+1]-top[k])<8)j++;return j});
@@ -139,10 +210,12 @@ const audioOf=async blob=>{const c=new (window.AudioContext||window.webkitAudioC
 const timing=x=>{const f=800,e=[];for(let i=0;i+f<=x.length;i+=f){let s=0;for(let k=0;k<f;k++)s+=x[i+k]**2;e.push(Math.sqrt(s/f))}
   const q=[...e].sort((p,r)=>p-r),hi=q[Math.floor(q.length*.95)]||0,lim=Math.max(hi*.12,.002),on=e.map(v=>v>lim),a=on.indexOf(true),z=on.lastIndexOf(true);let best=0,c=0;for(let i=a;i<=z;i++){c=on[i]?0:c+1;best=Math.max(best,c)}
   return {loud:hi,secs:a<0?0:(z-a+1)*.05,pause:best*.05}};
-const check=async o=>{const blob=o.blob;let fin=false;o.chk.hidden=true;score(o,'Checking...');o.rep.hidden=false;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
+// Results change the height of a sentence. This keeps what is at the top of the screen where it is.
+const steady=f=>{const a=[...document.querySelectorAll('main article')].find(x=>x.offsetHeight&&x.getBoundingClientRect().bottom>0),y=a?.getBoundingClientRect().top;f();if(a&&y<0){const d=a.getBoundingClientRect().top-y;if(d)scrollBy(0,d)}};
+const check=async o=>{const blob=o.blob;let fin=false;o.busy=true;o.res=null;summary();o.chk.hidden=true;score(o,'Checking...');o.rep.hidden=false;(o.notes||[]).forEach(n=>n.remove());o.notes=[];o.t.querySelectorAll('button.w').forEach(b=>b.className='w');const tell=m=>{if(o.blob===blob)o.rep.textContent=m};tell(loaded?'Checking each sound. This can take up to a minute on a phone...':'Preparing the pronunciation checker...');
   try{const x=await audioOf(blob),tm=timing(x);if(tm.loud<.004||tm.secs<.3){tell('The recording is too quiet to check. Move closer and record again.');return}
     if(x.length>16000*32){tell('This recording is too long to check in one go. Record it sentence by sentence.');return}
-    const ws=o.p.split(/\s+/),id=++job,res=await new Promise((ok,no)=>{jobs.set(id,{ok,no,tell});worker().postMessage({id,audio:x,words:ws})}),ph=res.phones,spans=res.spans||{};
+    const ws=o.p.split(/\s+/),id=++job,res=await new Promise((ok,no)=>{jobs.set(id,{ok,no,tell});worker().postMessage({id,audio:x,words:ws})}),ph=res.phones,spans=res.spans||{},said=res.said||{},spoken=k=>said[k]||ws[k].replace(/[^\p{L}\p{N}'’-]/gu,'');
     if(o.blob!==blob)return;
     const isV=x=>/^[AEIOU]/.test(x),pv=p=>/^[aeiouæɑɒɔəɐɛɜɪʊʌ]/.test(p.p),odd=p=>p.as!=='-'&&isV(p.as)!==pv(p);
     const lim=p=>p.weak&&pv(p)?-5:odd(p)?-4:(STRICT[p.p]||[]).includes(p.as)?0:p.p==='θ'&&p.as==='F'?-4:p.p==='h'&&p.as==='-'?-1:(p.p==='ŋ'&&p.as==='N')||(p.p==='ɛ'&&p.as==='AE')?-4:-2,bs=[...o.t.querySelectorAll('button.w')],bad=[],near=[],off=[];let good=0,all=0;
@@ -153,21 +226,22 @@ const check=async o=>{const blob=o.blob;let fin=false;o.chk.hidden=true;score(o,
       if(bs[i])bs[i].className='w '+(red.length?'no':amb.length?'am':'ok')});
     const say1=p=>p.as==='-'?'was missing':odd(p)?'was not clear':'was closer to '+(NAME[p.as]||p.as);
     const note=k=>{const q=ph.filter(p=>p.w===k),red=bad.filter(z=>z[3]===k).map(z=>z[2]),amb=near.filter(z=>z[3]===k).map(z=>z[2]),lost=off.some(z=>z[1]===k),hit=red.length?red:amb;if(!hit.length&&!lost)return;
-      const n=el('div','note'+(red.length||lost?'':' soft')),h=el('p'),e=el('span','ip','/');h.append(el('strong','',ws[k].replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'')+' '));
+      const n=el('div','note'+(red.length||lost?'':' soft')),h=el('p'),e=el('span','ip','/');h.append(el('strong','',bareWord(said[k]||ws[k])+' '));
       q.forEach(p=>e.append(hit.includes(p)?el('mark','',p.p):p.p));e.append('/');h.append(e);n.append(h);
       if(lost)n.append(el('p','','This word did not match the text. Compare the two recordings.'));
       else hit.forEach(p=>n.append(el('p','','The /'+p.p+'/ '+say1(p)+'. '+(p.as==='-'||!odd(p)?TIP[p.p]||'':'')))) ;
       const r=el('div','r'),me=el('button','me','▶ Mine'),mo=el('button','uk','▶ Model');me.setAttribute('aria-label','Play my recording of this word');mo.setAttribute('aria-label','Play the British model of this word');
       const sp=spans[k];if(sp){me.onclick=()=>clip(x,sp[0],sp[1]);n.dataset.a=sp[0].toFixed(2);n.dataset.b=sp[1].toFixed(2);r.append(me)}
-      mo.onclick=()=>speak(ws[k].replace(/[^\p{L}\p{N}'’-]/gu,''));r.append(mo);n.append(r);n.dataset.k=k;return n};
-    o.rep.textContent='';fin=true;score(o,good<all*.55?'Record again':Math.round(good/all*100)+'%');
+      mo.onclick=()=>speak(spoken(k));r.append(mo);n.append(r);n.dataset.k=k;return n};
+    steady(()=>{o.rep.textContent='';fin=true;score(o,good<all*.55?'Record again':Math.round(good/all*100)+'%');
     if(good<all*.55)o.rep.append(el('b','','This did not match the text'),el('p','','Read the sentence exactly as shown, close to the phone, and record it again.'));
-    else{if(o.logged!==blob){o.logged=blob;log(good,all,bad.map(x=>x[2].p))}const pc=Math.round(good/all*100);o.rep.append(el('b','',pc+'% of sounds correct'),el('p','',!bad.length&&!near.length&&!off.length?'No pronunciation problems found.':'Compare Mine and Model under each marked word.'));
+    else{o.res=[good,all];if(o.logged!==blob){o.logged=blob;log(good,all,bad.map(x=>x[2].p))}const pc=Math.round(good/all*100);o.rep.append(el('b','',pc+'% of sounds correct'),el('p','',!bad.length&&!near.length&&!off.length?'No pronunciation problems found.':'Compare Mine and Model under each marked word.'));
       if(bs.length)o.notes=ws.map((_,k)=>note(k)).filter(Boolean);else{o.notes=[];ws.forEach((_,k)=>{const n=note(k);if(n)o.rep.append(n)})}
       place(o);
-      const wpm=Math.round(ws.length/tm.secs*60);if(ws.length>=5)o.rep.append(el('p','s','Pace: '+wpm+' words a minute'+(wpm>215?', which is fast.':wpm<90?', which is slow.':'.')))}}
+      const wpm=Math.round(ws.length/tm.secs*60);if(ws.length>=5)o.rep.append(el('p','s','Pace: '+wpm+' words a minute'+(wpm>215?', which is fast.':wpm<90?', which is slow.':'.')))}});
+    if(good>=all*.55)keepWords(x,ws.map((w,k)=>said[k]||w),bad,near,off,spans)}
   catch(e){tell(e?.message==='short'?'The recording is too short for this text. Read the whole sentence.':/decode/i.test(e?.name+e?.message)?'This recording could not be read for checking.':'The pronunciation checker could not run. Check your connection and try again.');console.error(e)}
-  finally{if(o.blob===blob){o.chk.hidden=fin;if(!fin)score(o,'Recorded')}}};
+  finally{if(o.blob===blob){o.busy=false;o.chk.hidden=fin;if(!fin)score(o,'Not checked');summary()}}};
 const card=(p,words)=>{const o={p},a=o.a=el('article'),t=el('div','t');
   if(words)p.split(/\s+/).forEach(w=>{const b=el('button','w',w);b.onclick=()=>speak(w.replace(/[^\p{L}\p{N}'’-]/gu,''));t.append(b,' ')});else t.textContent='Whole text';
   a.insertAdjacentHTML('beforeend','<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>');
@@ -185,11 +259,16 @@ const bar=(state)=>{const i=items.indexOf(cur),last=cur===whole||i===items.lengt
   $('live').textContent=on?'Recording':saved?'Saved.':where+'Read it aloud when you are ready.'};
 const show=o=>{cur=o;$('ptxt').textContent=o.p;$('ptxt').style.fontSize=o===whole?'23px':'';$('ptxt').scrollTop=0;bar()};
 const off=()=>{st?.getTracks().forEach(t=>t.stop());st=null;$('cam').srcObject=null};
-const close=()=>{opening++;if(mr)mr.stop();off();$('rec').hidden=true;document.body.style.overflow='';hush();if(cur){items.forEach(o=>o!==cur&&fold(o,true));fold(cur,false);const a=cur.a;requestAnimationFrame(()=>a.scrollIntoView({block:'start'}))}};
+const close=()=>{opening++;if(mr)mr.stop();off();$('rec').hidden=true;document.body.style.overflow='';hush();// After one sentence: that sentence. After several: the whole list from the top, folded, with a score on each line.
+  if(cur){const many=took.size>1&&cur!==whole;items.forEach(o=>fold(o,many||o!==cur));const a=many?$('sum'):cur.a;took.clear();requestAnimationFrame(()=>a.scrollIntoView({block:'start'}))}};
+const took=new Set();
+// The line above the sentences: how many are still being checked, then the overall score.
+const summary=()=>{const r=items.filter(o=>o.url),w=r.filter(o=>o.busy).length,d=r.filter(o=>o.res),t=$('sum');t.hidden=!r.length||items.length<2||(!w&&!d.length);if(t.hidden)return;t.textContent='';
+  if(w)t.append(el('b','','Checking: '+(r.length-w)+' of '+r.length+' done'));else{const g=d.reduce((a,o)=>a+o.res[0],0),n=d.reduce((a,o)=>a+o.res[1],0);t.append(el('b','','Overall: '+Math.round(g/n*100)+'% of sounds correct.'),' Tap a sentence to see its details.')}};
 try{history.scrollRestoration='manual'}catch{}
 // The phone's Back button closes the recorder and stays in the app.
 const leave=()=>history.state?.rec?history.back():close();addEventListener('popstate',()=>{if(!$('rec').hidden)close()});
-const open=async o=>{hush();say('');show(o);if(!history.state?.rec)history.pushState({rec:1},'');$('rec').hidden=false;document.body.style.overflow='hidden';$('pgo').disabled=true;$('live').textContent='Opening the camera...';const me=++opening;
+const open=async o=>{hush();took.clear();say('');show(o);if(!history.state?.rec)history.pushState({rec:1},'');$('rec').hidden=false;document.body.style.overflow='hidden';$('pgo').disabled=true;$('live').textContent='Opening the camera...';const me=++opening;
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});if(me!==opening)return s.getTracks().forEach(t=>t.stop());
     st=s;$('cam').srcObject=s;$('pgo').disabled=false;$('pgo').focus();show(cur)}
   catch(e){if(me!==opening)return;close();if(history.state?.rec)history.back();noCam=true;[...items,whole].forEach(x=>{if(x){x.rb.hidden=true;x.file.hidden=false}});if(whole)$('all').hidden=$('go2').hidden=true,$('whole').hidden=false;
@@ -205,7 +284,7 @@ $('all').onclick=()=>open(whole);$('gop').onclick=()=>$('ph2').scrollIntoView({b
 // Notes sit under the line that holds their word, and lines can only be measured while the sentence is open.
 const fold=(o,shut)=>{if(!o?.hd)return;o.a.classList.toggle('shut',shut);o.hd.setAttribute('aria-expanded',!shut);if(!shut)place(o)};
 const score=(o,t)=>{if(o.sc)o.sc.textContent=t};
-const draw=()=>{hush();[...items,whole].forEach(o=>o?.url&&URL.revokeObjectURL(o.url));cheer=false;$('list').textContent=$('whole').textContent='';
+const draw=()=>{$('sum').hidden=true;hush();[...items,whole].forEach(o=>o?.url&&URL.revokeObjectURL(o.url));cheer=false;$('list').textContent=$('whole').textContent='';
   items=split(text).map(p=>{const o=card(p,true);$('list').append(o.a);return o});items.forEach((o,i)=>{const d=o.hd=el('button','hd','Sentence '+(i+1)+' of '+items.length);o.sc=el('b');d.append(' ',o.sc,' ',el('span','pv',o.p));d.onclick=()=>fold(o,!o.a.classList.contains('shut'));o.a.prepend(d);fold(o,i>0)});
   whole=card(text.trim(),false);$('whole').append(whole.a);$('whole').hidden=!noCam;$('all').hidden=noCam;
   if(!items.length)say('Paste some text first.');progress()};

@@ -18,11 +18,15 @@ const WEAKFORM = { a: 'ə', an: 'ən', the: 'ðə' };
 export const target = words => words.map(q => ({ ...q, ipa: WEAKFORM[q.word.toLowerCase()] || q.ipa })).flatMap(({ word, ipa }, w, words) => parse(ipa).map(({ p, st }, k, all) => { const ids = MAP[p].split(' ').map(x => ID[x]); const weak = WEAK.has(word.toLowerCase().replace(/[^a-z]/g, ''));
   if (weak && VOWEL.test(p)) for (const x of ['AH', 'IH', 'UH', 'ER', 'EH']) if (!ids.includes(ID[x])) ids.push(ID[x]);
   if (!st && /^(ɪ|i|ə|ɐ|ʊ|ɛ)$/.test(p)) for (const x of ['AH', 'IH', ...(p === 'ɪ' && all.length - k < 3 ? ['IY'] : []), ...(p === 'ə' ? ['UH'] : [])]) if (!ids.includes(ID[x])) ids.push(ID[x]);
+  // 'million' with a y sound, and 'one' with the vowel of 'cup', are both standard British.
+  const nx = all[k + 1]?.p, pv = all[k - 1]?.p;
+  if (p === 'i' && nx && VOWEL.test(nx)) ids.push(ID.Y);
+  if (p === 'ɒ' && pv === 'w' && nx === 'n') ids.push(ID.AH);
   if (p === 'ɪ' && !st && k < 2 && /^(re|de|be|e|pre)/i.test(word)) ids.push(ID.IY);
   const next = words[w + 1], join = k === all.length - 1 && /^[td]$/.test(p) && next && !VOWEL.test((parse(next.ipa)[0] || { p: 'a' }).p[0]);
   // Sounds that native speakers often drop or merge: the weak vowel in 'natural', 'computer', 'higher', and 'r' after a weak vowel, which the model hears as one sound.
-  const soft = (p === 'ə' && !st && (all.length > 2 || word.toLowerCase() === 'a')) || (p === 'ɹ' && k > 0 && /^(ə|ɜː|ɐ)$/.test(all[k - 1].p));
-  return { p, st, soft: soft || join, ids, w, k, last: k === all.length - 1, weak }; }));
+  const soft = (p === 'ə' && !st && (all.length > 2 || word.toLowerCase() === 'a')) || (p === 'ɹ' && k > 0 && /^(ə|ɜː|ɐ)$/.test(all[k - 1].p)) || (p === 'd' && pv === 'n' && nx && !VOWEL.test(nx));
+  return { p, st, soft: soft || join, ids, w: words[w].from ?? w, k, last: k === all.length - 1, weak }; }));
 // Vowel limits, in tenths, from 170 readings by ten British voices: a vowel is marked when another vowel fits it better than this. '0' after a sound means unstressed.
 const VS = 'AA AE AH AO AW AY EH ER EY IH IY OW OY UH UW'.split(' ');
 const LIMIT = Object.fromEntries(`ɪ:41,18,-3,47,49,30,-1,20,15,x,11,40,55,45,28
@@ -47,6 +51,12 @@ aɪ:9,-12,-12,15,10,x,-9,10,-53,-13,-14,-2,17,17,14
 eə:-1,-5,-23,2,11,12,x,-29,-4,-16,2,-2,33,-4,2`.split('\n').map(r => { const [k, v] = r.split(':'); return [k, v.split(',').map(x => x === 'x' ? 0 : x / 10)]; }));
 const other = (q, ok, val) => { const lim = LIMIT[q.p + (q.st ? '' : '0')] || LIMIT[q.p]; let r = null, m = 0; VS.forEach((v, i) => { if (q.ids.includes(ID[v])) return; const g = ok - val[ID[v]] - (lim ? lim[i] : 0); if (g < m) { m = g; r = v; } }); return r; };
 const NEG = -1e9;
+// How well a whole sequence fits: the score of its best path. Used to choose between readings of a number.
+export function fit(lp, T, D, seq) { const N = seq.length, S = 2 * N + 1; if (N * 2 + 1 > T * 1.6) return NEG; let F = new Float32Array(S).fill(NEG), G = new Float32Array(S);
+  const e = (t, s) => { if (!(s & 1)) return lp[t * D + BLANK]; let m = NEG; for (const d of seq[s >> 1].ids) m = Math.max(m, lp[t * D + d]); return m; }, same = seq.map((q, n) => n > 0 && q.ids.some(d => seq[n - 1].ids.includes(d)));
+  F[0] = e(0, 0); if (S > 1) F[1] = e(0, 1);
+  for (let t = 1; t < T; t++) { for (let s = 0; s < S; s++) { let m = F[s]; if (s) m = Math.max(m, F[s - 1]); if (s > 1 && s & 1 && !same[s >> 1]) m = Math.max(m, F[s - 2]); G[s] = m + e(t, s); } [F, G] = [G, F]; }
+  return Math.max(F[S - 1], S > 1 ? F[S - 2] : NEG); }
 // lp: Float32Array of log probabilities, T frames by D symbols.
 export function score(lp, T, D, seq) {
   const N = seq.length, S = 2 * N + 1, at = (t, d) => lp[t * D + d];
