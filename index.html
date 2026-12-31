@@ -27,7 +27,7 @@ button:disabled{opacity:.4;cursor:default}button:focus-visible,textarea:focus-vi
 .t button.w.ok{border-bottom:3px solid #2f9e86}.t button.w.no{background:#ffd9d2;color:#8f1f10;border-bottom:3px solid #c4301c;border-radius:4px;padding:0 3px}
 .t button.w.am{background:#fff0c2;color:#5e4300;border-bottom:3px solid #e09a00;border-radius:4px;padding:0 3px}.rep mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.rep .h{font-weight:600;margin-top:10px}.rep li{margin-bottom:6px}.ip{font-size:18px}
 #hist .d{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}#hist .b{height:18px;border-radius:9px;background:var(--line);overflow:hidden}#hist .b i{display:block;height:100%;background:#2f9e86;border-radius:9px}#hist .v{font-weight:600;text-align:right}#hist .up{color:var(--uk)}#hist small{display:block;font-weight:400;color:var(--soft);font-size:13px}
-#news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}.story.pic{display:flex;gap:12px;align-items:center}.story.pic span:last-child{flex:1;min-width:0}.th{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;object-position:50% 25%;background:var(--line);display:grid;place-items:center;font-size:26px}
+#news{margin-top:12px}#news .h{font-weight:600}.story{display:block;width:100%;text-align:left;border-radius:14px;border-color:var(--line);margin-top:8px;font-weight:400;line-height:1.4;padding:12px 14px}.story.mix{font-weight:600}.story small{display:block;color:var(--soft);font-size:14px;margin-bottom:2px}.story.pic{display:flex;gap:12px;align-items:center}.story.pic span:last-child{flex:1;min-width:0}.th{flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;object-position:50% 25%;background:var(--line);display:grid;place-items:center;font-size:26px}
 .note{display:block;margin:8px 0 14px;padding:12px 14px;border-radius:14px;border-left:0;background:light-dark(#ffe9e4,#43241f);font:16px/1.45 'Noto Sans',system-ui,sans-serif;color:var(--ink)}.note.soft{background:light-dark(#fff4d3,#40361a)}.note p{margin:2px 0}.note .r{margin-top:8px}.note mark{background:#c4301c;color:#fff;border-radius:4px;padding:0 3px}.note.soft mark{background:#ffc52e;color:#17303f}.t{padding-right:0!important}.star{z-index:1}article{padding-top:52px}article .star{top:10px}
 .key span{font-weight:600;padding:1px 6px;border-radius:4px;margin-left:8px}.key .ok{border-bottom:3px solid #2f9e86}.key .am{background:#fff0c2;color:#5e4300}.key .no{background:#ffd9d2;color:#8f1f10}
 .rep{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg)}.rep b{font-size:19px}.rep ul{margin:6px 0;padding-left:20px}
@@ -213,6 +213,8 @@ const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])
 const json=async u=>{const q=await fetch(u);if(!q.ok)throw Error(q.status);return q.json()};
 const plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent.replace(/\([^()]*pictured[^()]*\)/gi,'').replace(/\s+([,.;:])/g,'$1').replace(/\s+/g,' ').trim();
 const shorten=(t,max)=>{let out='',n=0;for(const x of split(t)){const w=x.split(' ').length;if(n&&n+w>max)break;out+=(n?' ':'')+x;n+=w}return out};
+// Brackets in encyclopedia texts hold other alphabets and dates, which are hard to read aloud.
+const bare=t=>{let a;do{a=t;t=t.replace(/\s*\([^()]*\)/g,'')}while(t!==a);return t.replace(/\s+([,.;:])/g,'$1').replace(/\s+/g,' ').trim()};
 const WIKI=' (Wikipedia, CC BY-SA)';
 // Only freely licensed pictures: those kept on Wikimedia Commons.
 const free=t=>{const u=(t?.source||'').split('?')[0];return /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//.test(u)?u:''};
@@ -220,27 +222,47 @@ const credit=u=>{const m=u.match(/\/commons\/(?:thumb\/)?\w\/\w\w\/([^\/?]+)/);r
 const thumb=u=>{const no=()=>{const d=el('span','th','📰');d.setAttribute('aria-hidden','true');return d};if(!u)return no();const i=el('img','th');i.alt='';i.loading='lazy';i.onerror=()=>i.replaceWith(no());i.src=u;return i};
 // A story links to several articles. The picture comes from one that the headline names, so that it does not show somebody else.
 const picture=(t,ls)=>{const c=ls.map(l=>({u:free(l.thumbnail),at:t.indexOf((l.titles?.normalized||l.title||'?').replace(/_/g,' ').replace(/ \(.*\)$/,''))})).filter(x=>x.u),n=c.filter(x=>x.at>=0).sort((a,b)=>a.at-b.at);return (n[0]||c[0])?.u||''};
-const getNews=async()=>{let items=[];
+const oldNews=async()=>{let items=[];
   for(let d=0;d<3&&!items.length;d++){const t=new Date(Date.now()-d*864e5),p=[t.getUTCFullYear(),String(t.getUTCMonth()+1).padStart(2,'0'),String(t.getUTCDate()).padStart(2,'0')].join('/');
     try{items=(await json('https://en.wikipedia.org/api/rest_v1/feed/featured/'+p)).news||[]}catch{}}
   if(!items.length)throw Error('none');
   return items.map(n=>{const t=plain(n.story),ls=n.links||[];return {t,l:ls[0],pic:picture(t,ls)}}).filter(n=>n.t)};
-const source=n=>n.l?.content_urls?[{title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page,pic:n.pic}]:[],full1=t=>/[.!?]$/.test(t)?t:t+'.';
+// The stories of the day, from Wikipedia's daily news page. Earlier days fill the list when today has only a few.
+const API='https://en.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=';
+const dayNews=async back=>{const d=new Date(Date.now()-back*864e5),mon=d.toLocaleDateString('en-GB',{month:'long',timeZone:'UTC'}),page='Portal:Current_events/'+[d.getUTCFullYear(),mon,d.getUTCDate()].join('_');
+  const r=await json(API+'parse&prop=text&page='+encodeURIComponent(page)),x=new DOMParser().parseFromString(r.parse?.text||'','text/html'),c=x.querySelector('.current-events-content'),out=[];if(!c)return out;
+  const when=back===0?'Today':back===1?'Yesterday':d.getUTCDate()+' '+mon,wiki=e=>[...e.querySelectorAll('a[href^="/wiki/"]')].filter(a=>a.title&&!a.title.includes(':')).map(a=>({title:a.title,name:a.textContent.trim()}));
+  c.querySelectorAll('li').forEach(li=>{if(li.querySelector('ul'))return;let u=li.closest('ul');while(u.parentElement.closest('ul'))u=u.parentElement.closest('ul');
+    const paper=li.querySelector('a.external'),e=li.cloneNode(true);e.querySelectorAll('a.external,sup,style').forEach(a=>a.remove());const t=plain(e.innerHTML),up=li.parentElement.closest('li'),topic=up&&wiki(up)[0],ls=wiki(e);
+    if(t.split(' ').length>5)out.push({t,when,cat:u.previousElementSibling?.textContent.trim()||'',ls,bg:topic?.title||ls[0]?.title,paper:paper&&{title:paper.textContent.replace(/[()]/g,'').trim(),url:paper.href.replace(/^http:/,'https:')},page:{title:'News of '+d.getUTCDate()+' '+mon+WIKI,url:'https://en.wikipedia.org/wiki/'+page}})});
+  return out};
+// At most two stories of each kind, one for wars and disasters, and one of every kind first, so that the list is varied.
+const vary=(ns,max)=>{const k={};ns.forEach(n=>(k[n.cat]=k[n.cat]||[]).push(n));const g=Object.values(k);return [0,1].flatMap(i=>g.map(x=>i&&/conflict|disaster/i.test(x[0].cat)?null:x[i]).filter(Boolean)).slice(0,max)};
+const getNews=async()=>{let ns=[];for(let b=0;b<4&&ns.length<8;b++){try{ns.push(...vary(await dayNews(b),8-ns.length))}catch{}}
+  if(!ns.length)return oldNews();
+  // Only pictures of what the headline names: a person, a place, an organisation.
+  const named=n=>n.ls.filter(l=>/^\p{Lu}/u.test(l.name)),ts=[...new Set(ns.flatMap(n=>named(n).map(l=>l.title)))].slice(0,50);
+  try{const q=(await json(API+'query&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=330&pilimit=max&titles='+encodeURIComponent(ts.join('|')))).query,to={};[...(q.normalized||[]),...(q.redirects||[])].forEach(r=>to[r.from]=r.to);
+    const pics={};q.pages.forEach(p=>pics[p.title]=free(p.thumbnail));const pic=t=>pics[to[to[t]]||to[t]||t]||'';ns.forEach(n=>{const l=named(n).find(l=>pic(l.title));if(l){n.pic=pic(l.title);n.of=l.title}})}catch{}
+  return ns};
+const page=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_'));
+const background=async n=>{if(n.l)return n.l.extract||'';if(!n.bg)return '';try{return (await json(API+'query&redirects=1&prop=extracts&exintro=1&explaintext=1&titles='+encodeURIComponent(n.bg))).query.pages[0].extract||''}catch{return ''}};
+const source=(n,bg)=>n.page?[{title:(n.of||n.bg||'News')+(n.of||n.bg?WIKI:''),url:n.of||n.bg?page(n.of||n.bg):n.page.url,pic:n.pic},...(bg&&n.of&&n.bg!==n.of?[{title:n.bg+WIKI,url:page(n.bg),min:1}]:[]),{...n.page,min:1},...(n.paper?[{...n.paper,min:1}]:[])]:n.l?.content_urls?[{title:(n.l.titles?.normalized||'Article')+WIKI,url:n.l.content_urls.desktop.page,pic:n.pic}]:[],full1=t=>/[.!?]$/.test(t)?t:t+'.';
 const PAN={news:'nw',topics:'mk',paste:'own'},panel=p=>{for(const k in PAN){$(k).hidden=k!==p;$(PAN[k]).setAttribute('aria-expanded',k===p)}};
 const setText=t=>{text=t;put('pp-text',t);panel();say('');draw();$('ph1').scrollIntoView({behavior:'smooth'})};
 const useText=(text,sources)=>{setText(text);put('pp-src',JSON.stringify({text,sources}));showSrc(sources)};
 // The picture and title sit above the sentences. The links to the sources are at the bottom of the page.
 const showSrc=sources=>{$('src').textContent=$('cred').textContent='';
-  sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const r=el('div'),c=el('p'),k=(t,url)=>{const a=el('a','',t);a.href=url;a.target='_blank';a.rel='noopener';c.append(a,' ')};r.append(thumb(u.pic),el('b','',u.title.replace(WIKI,'')));$('src').append(r);k(u.title,u.url);if(u.pic&&credit(u.pic))k('Picture credit',credit(u.pic));$('cred').append(c)});
+  sources.filter(u=>/^https:\/\//.test(u.url)).forEach(u=>{const r=el('div'),c=el('p'),k=(t,url)=>{const a=el('a','',t);a.href=url;a.target='_blank';a.rel='noopener';c.append(a,' ')};if(!u.min)r.append(thumb(u.pic),el('b','',u.title.replace(WIKI,'')));if(!u.min)$('src').append(r);k(u.title,u.url);if(u.pic&&credit(u.pic))k('Picture credit',credit(u.pic));$('cred').append(c)});
   if($('cred').firstChild)$('cred').prepend(el('b','','Sources'))};
 const showNews=ns=>{const b=$('news');b.textContent='';panel('news');b.append(el('p','h','Choose a story'));
-  ns.forEach(n=>{const x=el('button','story pic');x.append(thumb(n.pic),el('span','',full1(n.t)));x.onclick=()=>{const more=n.l?.extract?shorten(plain(n.l.extract),70):'';useText(full1(n.t)+(more?'\n'+more:''),source(n))};b.append(x)});
-  if(ns.length>1){const m=el('button','story mix','Mix: a sentence from each story');m.onclick=()=>{const p=shuffle(ns).slice(0,4);useText(p.map(n=>full1(n.t)).join('\n'),p.flatMap(source))};b.append(m)}
+  ns.forEach(n=>{const x=el('button','story pic');const w=el('span');if(n.when)w.append(el('small','',n.when+(n.cat?' · '+n.cat:'')));w.append(full1(n.t));x.append(thumb(n.pic),w);x.onclick=()=>busy('Fetching the story...',background(n).then(e=>{const more=shorten(bare(e),70);useText(full1(n.t)+(more?'\n'+more:''),source(n,!!more))}),'The story could not be fetched. Try another one.');b.append(x)});
+  if(ns.length>1){const m=el('button','story mix','Mix: a sentence from each story');m.onclick=()=>{const p=shuffle(ns).slice(0,4);useText(p.map(n=>full1(n.t)).join('\n'),p.flatMap(n=>source(n)).filter((u,i,a)=>a.findIndex(v=>v.url===u.url)===i))};b.append(m)}
   say('')};
 const getTopic=async q=>{const d=await json('https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=8&gsrsearch='+encodeURIComponent(q)+'&prop=extracts%7Cinfo%7Cpageimages&piprop=thumbnail&pithumbsize=330&pilimit=max&inprop=url&exintro=1&explaintext=1&exlimit=max');
   const c=Object.values(d.query?.pages||{}).filter(p=>(p.extract||'').length>200&&!/^(List|Lists|Index|Outline|Glossary) of /.test(p.title)).sort((a,b)=>a.index-b.index).slice(0,3);if(!c.length)throw Error('none');
-  const p=shuffle(c)[0];return {text:shorten(p.extract,90),sources:[{title:p.title+WIKI,url:p.fullurl,pic:free(p.thumbnail)}]}};
-const busy=(m,p,fail)=>{const bs=[...document.querySelectorAll('.tabs button,.chip')];bs.forEach(b=>b.disabled=true);say(m);p.catch(()=>say(fail)).finally(()=>bs.forEach(b=>b.disabled=false))};
+  const p=shuffle(c)[0];return {text:shorten(bare(p.extract),90),sources:[{title:p.title+WIKI,url:p.fullurl,pic:free(p.thumbnail)}]}};
+const busy=(m,p,fail)=>{const bs=[...document.querySelectorAll('.tabs button,.chip,.story')];bs.forEach(b=>b.disabled=true);say(m);p.catch(()=>say(fail)).finally(()=>bs.forEach(b=>b.disabled=false))};
 const topics=()=>$('top').value.split(',').map(x=>x.trim()).filter(Boolean);
 const chips=()=>{const c=$('chips');c.textContent='';const add=(t,f)=>{const b=el('button','chip',t);b.onclick=f;c.append(b)},go=q=>busy('Fetching a text...',getTopic(q).then(a=>useText(a.text,a.sources)),'No text could be fetched. Try again, or use your own text.');
   topics().forEach(t=>add(t,()=>go(t)));add('Edit topics',()=>{$('tedit').hidden=!$('tedit').hidden;if(!$('tedit').hidden)$('top').focus()})};
